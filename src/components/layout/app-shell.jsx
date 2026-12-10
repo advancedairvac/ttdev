@@ -1,0 +1,35 @@
+"use client";
+
+import { useCallback, useState } from "react";
+
+import AppHeader from "@/components/layout/app-header";
+import AppSidebar from "@/components/layout/app-sidebar";
+import MobileNavigation from "@/components/layout/mobile-navigation";
+import AppFooter from "@/components/layout/app-footer";
+
+export default function AppShell({ children, user }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  return (
+    <div className="flex min-h-screen w-full bg-white text-neutral-950">
+      <AppSidebar user={user} />
+
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <AppHeader
+          user={user}
+          onMenuClick={() => setMenuOpen((open) => !open)}
+          menuOpen={menuOpen}
+        />
+
+        <main className="flex w-full min-w-0 max-w-full flex-1 flex-col bg-white px-5 pt-4 lg:px-23 lg:pt-10">
+          {children}
+        </main>
+
+        <AppFooter />
+      </div>
+
+      <MobileNavigation open={menuOpen} onClose={closeMenu} user={user} />
+    </div>
+  );
+}

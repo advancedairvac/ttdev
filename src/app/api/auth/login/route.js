@@ -1,0 +1,58 @@
+import bcrypt from "bcryptjs";
+
+import { prisma } from "@/lib/prisma";
+import { createSession } from "@/lib/auth";
+import { recordServerError } from "@/lib/server-diagnostics";
+
+export async function POST(request) {
+  try {
+    const formData = await request.formData();
+
+    const identifier = String(formData.get("username") ?? "").trim();
+
+    const password = String(formData.get("password") ?? "");
+
+    if (!identifier || !password) {
+      return new Response(null, { status: 303, headers: { Location: "/login?error=invalid" } });
+    }
+
+    const user = await prisma.user.findFirst({
+      select: { id: true, role: true, status: true, passwordHash: true },
+      where: {
+        OR: [
+          {
+            username: {
+              equals: identifier,
+              mode: "insensitive",
+            },
+          },
+          {
+            email: {
+              equals: identifier,
+              mode: "insensitive",
+            },
+          },
+        ],
+      },
+    });
+
+    if (!user || user.status !== "ACTIVE" || !user.passwordHash) {
+      return new Response(null, { status: 303, headers: { Location: "/login?error=invalid" } });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+
+    if (!passwordMatches) {
+      return new Response(null, { status: 303, headers: { Location: "/login?error=invalid" } });
+    }
+
+    await createSession(user);
+
+    return new Response(null, { status: 303, headers: { Location: "/dashboard" } });
+  } catch (error) {
+    console.error("Login failed:", error);
+    recordServerError("/api/auth/login", "Login failed");
+
+    return new Response(null, { status: 303, headers: { Location: "/login?error=server" } });
+  }
+}
