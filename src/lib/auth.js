@@ -57,6 +57,7 @@ export async function getAuthenticatedUser() {
         email: true,
         role: true,
         status: true,
+        department: { select: { name: true } },
       },
     });
 

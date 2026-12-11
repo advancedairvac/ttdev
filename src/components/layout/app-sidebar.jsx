@@ -102,6 +102,22 @@ export default function AppSidebar({
       );
     }
 
+    if (item.external) {
+      return (
+        <li key={item.label}>
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onNavigate}
+            className={classes}
+          >
+            {item.label}<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      );
+    }
+
     // INTERNAL LINK
 
     return (

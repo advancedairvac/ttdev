@@ -150,6 +150,9 @@ export default function Input({
             "font-medium uppercase tracking-[0.02em]",
             "transition-all duration-150 ease-in-out",
             error ? "text-red-600" : "text-[#565656]",
+            as === "select"
+              ? ""
+              : "peer-[:not(:placeholder-shown)]:top-[6px] peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[10px]",
             floating
               ? "top-[6px] text-[10px]"
               : as === "textarea"

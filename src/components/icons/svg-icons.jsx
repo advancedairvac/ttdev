@@ -103,7 +103,7 @@ const icons = {
       viewBox="0 0 15.42 14.4"
       fill="#565656"
     >
-      <title>Calender</title>
+      <title>Calendar</title>
       <g id="Layer_2" data-name="Layer 2">
         <g id="Sales_Tracker" data-name="Sales Tracker">
           <path

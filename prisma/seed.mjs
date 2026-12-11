@@ -1,49 +1,52 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 
+import { technicianDepartments } from "../src/config/technician-departments.mjs";
 import { UserRole, UserStatus } from "../src/generated/prisma/enums.ts";
 import { prisma } from "../src/lib/prisma.js";
 
 const domain = "advancedairvac.com";
 const temporaryPassword = "1234";
 
-const technicians = [
-  ["jackv", "Jack Vanderbilt"],
-  ["mikem", "Mike Memmel"],
-  ["joen", "Joe Nathan"],
-  ["robertol", "Roberto Lopez"],
-  ["robk", "Rob Kile"],
-  ["joer", "Joe Rascon"],
-  ["trevorm", "Trevor McCarty"],
-  ["tannerc", "Tanner Cummings"],
-  ["fabianl", "Fabian Lopez"],
-  ["julioa", "Julio Alatorre"],
-  ["robertoljr", "Roberto Lopez Jr"],
-  ["alanr", "Alan Rivera"],
-  ["deomarc", "Deomar Contreras"],
-  ["miked", "Mike DiDonato"],
-];
+const technicians = technicianDepartments.flatMap(({ id, technicians }) =>
+  technicians.map((technician) => ({ ...technician, departmentId: id })),
+);
 
 const accounts = [
   ["admin", "Tech Tracker Admin", UserRole.ADMIN],
   ["developer", "Tech Tracker Developer", UserRole.DEVELOPER],
-  ...technicians.map(([username, name]) => [username, name, UserRole.TECHNICIAN]),
+  ...technicians.map(({ username, name, departmentId }) => [username, name, UserRole.TECHNICIAN, departmentId]),
 ];
 
 async function seedUsers() {
-  const users = await Promise.all(accounts.map(async ([username, name, role]) => ({
+  const users = await Promise.all(accounts.map(async ([username, name, role, departmentId]) => ({
     username,
     name,
     role,
     email: `${username}@${domain}`,
     passwordHash: await bcrypt.hash(temporaryPassword, 12),
     status: UserStatus.ACTIVE,
+    departmentId,
   })));
 
   const [admin] = users;
   const mike = users.find(({ username }) => username === "mikem");
 
   await prisma.$transaction(async (tx) => {
+    await tx.department.createMany({
+      data: technicianDepartments.map(({ id, label }) => {
+        const name = label.replace(/ Dept\.$/, "");
+        return { id, name, nameKey: name.toLowerCase() };
+      }),
+      skipDuplicates: true,
+    });
+    const departments = await tx.department.findMany({ select: { id: true } });
+    const departmentIds = new Set(departments.map(({ id }) => id));
+    const newUsers = users.map((user) => ({
+      ...user,
+      departmentId: departmentIds.has(user.departmentId) ? user.departmentId : null,
+    }));
+
     // Reuse the accounts from the original two-user seed when present.
     await tx.user.updateMany({
       where: { username: "admin", email: "admin@techtracker.example.invalid", role: UserRole.ADMIN },
@@ -51,10 +54,10 @@ async function seedUsers() {
     });
     await tx.user.updateMany({
       where: { username: "technician", email: "technician@techtracker.example.invalid", role: UserRole.TECHNICIAN },
-      data: mike,
+      data: newUsers.find(({ username }) => username === mike.username),
     });
 
-    await tx.user.createMany({ data: users, skipDuplicates: true });
+    await tx.user.createMany({ data: newUsers, skipDuplicates: true });
 
     const savedUsers = await tx.user.findMany({
       where: { username: { in: users.map(({ username }) => username) } },

@@ -20,16 +20,28 @@ enum UserStatus {
 }
 
 model User {
-  id           String     @id @default(cuid())
+  id           String      @id @default(cuid())
   name         String
-  username     String?    @unique
-  email        String     @unique
+  username     String?     @unique
+  email        String      @unique
   passwordHash String?
-  role         UserRole   @default(TECHNICIAN)
-  status       UserStatus @default(ACTIVE)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  role         UserRole    @default(TECHNICIAN)
+  status       UserStatus  @default(ACTIVE)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
 
   @@index([role])
   @@index([status])
+  @@index([departmentId])
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  name      String
+  nameKey   String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

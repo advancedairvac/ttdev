@@ -7,8 +7,11 @@ import AppSidebar from "@/components/layout/app-sidebar";
 import MobileNavigation from "@/components/layout/mobile-navigation";
 import AppFooter from "@/components/layout/app-footer";
 
+import { PageTaglineDisplay, PageTaglineProvider } from "@/components/ui/page-tagline";
+
 export default function AppShell({ children, user }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tagline, setTagline] = useState(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return (
@@ -22,9 +25,15 @@ export default function AppShell({ children, user }) {
           menuOpen={menuOpen}
         />
 
-        <main className="flex w-full min-w-0 max-w-full flex-1 flex-col bg-white px-5 pt-4 lg:px-23 lg:pt-10">
-          {children}
-        </main>
+        <PageTaglineProvider value={{ tagline, setTagline }}>
+          <main className="flex w-full min-w-0 max-w-full flex-1 flex-col bg-white px-5 pt-4 lg:px-23 lg:pt-10">
+            {children}
+          </main>
+
+          <div className="px-5 lg:px-23">
+            <PageTaglineDisplay />
+          </div>
+        </PageTaglineProvider>
 
         <AppFooter />
       </div>
