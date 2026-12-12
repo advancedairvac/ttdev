@@ -15,11 +15,11 @@ const technicians = technicianDepartments.flatMap(({ id, technicians }) =>
 const accounts = [
   ["admin", "Tech Tracker Admin", UserRole.ADMIN],
   ["developer", "Tech Tracker Developer", UserRole.DEVELOPER],
-  ...technicians.map(({ username, name, departmentId }) => [username, name, UserRole.TECHNICIAN, departmentId]),
+  ...technicians.map(({ username, name, departmentId, title = "Tech" }) => [username, name, UserRole.TECHNICIAN, departmentId, title]),
 ];
 
 async function seedUsers() {
-  const users = await Promise.all(accounts.map(async ([username, name, role, departmentId]) => ({
+  const users = await Promise.all(accounts.map(async ([username, name, role, departmentId, title]) => ({
     username,
     name,
     role,
@@ -27,6 +27,7 @@ async function seedUsers() {
     passwordHash: await bcrypt.hash(temporaryPassword, 12),
     status: UserStatus.ACTIVE,
     departmentId,
+    title,
   })));
 
   const [admin] = users;

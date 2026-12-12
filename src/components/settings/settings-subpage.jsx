@@ -1,16 +1,17 @@
 import Breadcrumbs from "@/components/ui/breadcrumbs";
 
-export default function SettingsSubpage({ title }) {
+export default function SettingsSubpage({ title, parent }) {
   return (
     <>
       <Breadcrumbs
         items={[
           { label: "Tech Tracker", href: "/dashboard" },
           { label: "Settings", href: "/dashboard/settings" },
+          ...(parent ? [parent] : []),
         ]}
         currentPage={title}
       />
-      <h1 className="text-2xl font-extrabold uppercase tracking-tight text-black sm:text-3xl">
+      <h1 className="sr-only">
         {title}
       </h1>
     </>

@@ -1,18 +1,25 @@
 import Breadcrumbs from "@/components/ui/breadcrumbs";
+import TrendDateFilter from "@/components/trend/trend-date-filter";
 
-import PageTagline from "@/components/ui/page-tagline";
+import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Trend" };
 
+async function loadTechnicians() {
+  return prisma.user.findMany({
+    where: { role: "TECHNICIAN", status: "ACTIVE" },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, department: { select: { id: true, name: true } } },
+  });
+}
+
 export default function TrendPage() {
+  const techniciansPromise = loadTechnicians();
   return (
     <>
       <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage="Trend" />
-      <h1 className="mt-5 text-[22px] font-semibold leading-[1.3] sm:text-[26px] lg:text-[28px]">
-        Trend
-      </h1>
-      <p className="mt-4 text-sm text-neutral-600">Trend reports are not available yet.</p>
-      <PageTagline>Make haste slowly.</PageTagline>
+      <h1 className="sr-only">Trend</h1>
+      <TrendDateFilter techniciansPromise={techniciansPromise} />
     </>
   );
 }

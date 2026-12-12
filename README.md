@@ -12,3 +12,11 @@ Tech Tracker starts with a login page and a protected dashboard. Active admins, 
 Run `npx prisma db seed` to provision the admin, developer, and technician accounts. The seed uses the temporary password `1234` for new accounts. Run it only against the Tech Tracker test database.
 
 For an existing Tech Tracker database with the user table and without department support, run `npx prisma db execute --file prisma/add-departments.sql` once. This adds departments and assigns the original technician roster.
+
+For an existing database without user job titles, run `npx prisma db execute --file prisma/add-user-title.sql` once.
+
+For an existing database without the Leave status or session versioning, run `npx prisma db execute --file prisma/add-technician-account-controls.sql` once.
+
+For an existing database without daily technician hours, run `npx prisma db execute --file prisma/add-technician-daily-hours.sql` once.
+
+For an existing database with daily technician hours, run `npx prisma db execute --file prisma/add-technician-hours-save-details.sql` to add save attribution, then run `npx prisma generate`.

@@ -1,11 +1,8 @@
 import Link from "next/link";
 
-import { technicianDepartments } from "@/config/technician-departments.mjs";
+const accountDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 export default function ProfileCard({ user }) {
-  const technician = technicianDepartments
-    .flatMap(({ technicians }) => technicians)
-    .find(({ username }) => username === user.username);
   const initials = user.name.trim().split(/\s+/).map((word) => word[0]).slice(0, 2).join("");
   const roleLabel = { ADMIN: "Administrator", DEVELOPER: "Developer", TECHNICIAN: "Technician" }[user.role];
 
@@ -19,7 +16,7 @@ export default function ProfileCard({ user }) {
           <h2 className="break-words text-xl font-extrabold uppercase tracking-tight text-black sm:text-2xl">
             {user.name}
           </h2>
-          <p className="mt-1 text-sm text-neutral-600">{technician?.title || roleLabel}</p>
+          <p className="mt-1 text-sm text-neutral-600">{user.title || roleLabel}</p>
           <p className="mt-2 break-words text-sm text-neutral-600">{user.email}</p>
         </div>
         <Link
@@ -32,9 +29,13 @@ export default function ProfileCard({ user }) {
 
       <dl className="mt-5 grid gap-4 border-t border-[#d5d5d5] pt-5 text-sm sm:grid-cols-3">
         {[
+          ["Title", user.title || "Not set"],
+          ["Role", roleLabel],
           ["Department", user.department?.name ?? "Unassigned"],
           ["Username", user.username ?? "Not set"],
           ["Account status", user.status === "ACTIVE" ? "Active" : user.status],
+          ["Account created", accountDate.format(user.createdAt)],
+          ["Last updated", accountDate.format(user.updatedAt)],
         ].map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-xs font-semibold uppercase text-neutral-600">{label}</dt>

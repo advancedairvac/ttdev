@@ -4,6 +4,8 @@ const decimalHours = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const metricClass = "flex min-w-0 flex-col-reverse justify-end gap-0.5 bg-white px-1 py-3 lg:px-3";
+
 export default function TotalsAccordion({ totals = {} }) {
   const { hoursProduced, hoursWorked, emergencyHours, warrantyHours, overtimeHours, topTechnician } = totals;
   const efficiency = getEfficiency(hoursProduced, hoursWorked);
@@ -19,19 +21,19 @@ export default function TotalsAccordion({ totals = {} }) {
         </span>
 
         <span className="justify-self-center group-open:hidden">
-          <EfficiencyRing percentage={efficiency} />
+          <EfficiencyRing percentage={efficiency} largeOnDesktop />
         </span>
 
-        <span aria-hidden="true" className="col-start-3 justify-self-end text-xl font-light leading-none">
-          <span className="group-open:hidden">+</span>
-          <span className="hidden group-open:inline">−</span>
+        <span aria-hidden="true" className="relative col-start-3 size-5 justify-self-end text-neutral-600">
+          <span className="absolute inset-x-0 top-1/2 h-px bg-current" />
+          <span className="absolute inset-y-0 left-1/2 w-px bg-current group-open:hidden" />
         </span>
 
         <span className="col-span-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-[11px] tabular-nums group-open:hidden sm:text-xs">
           <span className="whitespace-nowrap">
             <strong>{formatHours(hoursProduced)} hrs</strong> / {formatHours(hoursWorked)} hrs
           </span>
-          <span aria-hidden="true">•</span>
+          <span aria-hidden="true" className="size-0.5 rounded-full bg-current lg:size-1.5" />
           <span className="justify-self-end whitespace-nowrap">
             {formatHours(emergencyHours)}E / {formatHours(warrantyHours)}W / {formatHours(overtimeHours)}OT
           </span>
@@ -39,14 +41,14 @@ export default function TotalsAccordion({ totals = {} }) {
       </summary>
 
       <div className="px-3">
-        <dl className="divide-y divide-neutral-300 border-y border-neutral-300">
+        <dl className="divide-y divide-neutral-300 border-y border-neutral-300 lg:grid lg:grid-cols-3 lg:gap-px lg:divide-y-0 lg:bg-neutral-300">
           {hourRows.map(([key, label]) => (
-            <div key={key} className="flex flex-col-reverse gap-0.5 px-1 py-3">
+            <div key={key} className={metricClass}>
               <dt className="text-[11px] font-medium uppercase text-neutral-600">{label}</dt>
               <dd className="text-lg font-bold leading-tight tabular-nums">{formatHours(totals[key], decimalHours)}</dd>
             </div>
           ))}
-          <div className="flex flex-col-reverse gap-0.5 px-1 py-3">
+          <div className={metricClass}>
             <dt className="text-[11px] font-medium uppercase text-neutral-600">Top producing tech</dt>
             <dd className="break-words text-lg font-bold uppercase leading-tight">{topTechnician || "—"}</dd>
           </div>
@@ -56,7 +58,7 @@ export default function TotalsAccordion({ totals = {} }) {
           <span className="whitespace-nowrap">
             <strong>{formatHours(hoursProduced)} hrs</strong> / {formatHours(hoursWorked)} hrs
           </span>
-          <EfficiencyRing percentage={efficiency} />
+          <EfficiencyRing percentage={efficiency} largeOnDesktop />
           <span className="justify-self-end whitespace-nowrap">
             {formatHours(emergencyHours)}E / {formatHours(warrantyHours)}W / {formatHours(overtimeHours)}OT
           </span>

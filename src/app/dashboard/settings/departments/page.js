@@ -40,14 +40,14 @@ export default async function DepartmentsPage() {
   return (
     <div className="pb-8">
       <SettingsSubpage title={metadata.title} />
-      <div className="mt-6 grid max-w-3xl gap-6">
+      <div className="grid max-w-3xl gap-6">
         <section aria-labelledby="new-department" className="space-y-3">
           <h2 id="new-department" className="text-sm font-bold uppercase tracking-wide">New Department</h2>
           <DepartmentActionForm label="Create" action={createDepartment}>
-            <Input id="new-department-name" name="name" label="Department name" required maxLength={80} />
+            <Input id="new-department-name" name="name" label="Department name" className="h-11!" required maxLength={80} />
           </DepartmentActionForm>
         </section>
-        <DataTable columns={columns} rows={departments} label="Departments" emptyMessage="No departments yet." />
+        <DataTable columns={columns} rows={departments} label="Departments" emptyMessage="No departments yet." rowClassName="h-11 [&>td]:py-0" />
       </div>
     </div>
   );

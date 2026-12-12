@@ -18,7 +18,7 @@ export default function Breadcrumbs({
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex flex-wrap items-center gap-x-2 text-xs sm:text-sm mb-8"
+      className="flex flex-wrap items-center gap-x-2 pb-13 text-xs sm:text-sm"
     >
       {items.map((item, index) => (
         <span

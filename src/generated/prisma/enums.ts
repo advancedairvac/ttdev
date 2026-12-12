@@ -21,7 +21,17 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 export const UserStatus = {
   ACTIVE: 'ACTIVE',
   INVITED: 'INVITED',
-  TERMINATED: 'TERMINATED'
+  TERMINATED: 'TERMINATED',
+  LEAVE: 'LEAVE'
 } as const
 
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
+
+
+export const TechnicianWorkStatus = {
+  NO_DATA_RECEIVED: 'NO_DATA_RECEIVED',
+  WORKED: 'WORKED',
+  CALLED_OUT: 'CALLED_OUT'
+} as const
+
+export type TechnicianWorkStatus = (typeof TechnicianWorkStatus)[keyof typeof TechnicianWorkStatus]

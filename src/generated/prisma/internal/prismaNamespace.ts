@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  TechnicianDailyHours: 'TechnicianDailyHours',
   Department: 'Department'
 } as const
 
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "department"
+    modelProps: "user" | "technicianDailyHours" | "department"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -489,6 +490,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    TechnicianDailyHours: {
+      payload: Prisma.$TechnicianDailyHoursPayload<ExtArgs>
+      fields: Prisma.TechnicianDailyHoursFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TechnicianDailyHoursFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TechnicianDailyHoursFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>
+        }
+        findFirst: {
+          args: Prisma.TechnicianDailyHoursFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TechnicianDailyHoursFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>
+        }
+        findMany: {
+          args: Prisma.TechnicianDailyHoursFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>[]
+        }
+        create: {
+          args: Prisma.TechnicianDailyHoursCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>
+        }
+        createMany: {
+          args: Prisma.TechnicianDailyHoursCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TechnicianDailyHoursCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>[]
+        }
+        delete: {
+          args: Prisma.TechnicianDailyHoursDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>
+        }
+        update: {
+          args: Prisma.TechnicianDailyHoursUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>
+        }
+        deleteMany: {
+          args: Prisma.TechnicianDailyHoursDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TechnicianDailyHoursUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TechnicianDailyHoursUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>[]
+        }
+        upsert: {
+          args: Prisma.TechnicianDailyHoursUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TechnicianDailyHoursPayload>
+        }
+        aggregate: {
+          args: Prisma.TechnicianDailyHoursAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTechnicianDailyHours>
+        }
+        groupBy: {
+          args: Prisma.TechnicianDailyHoursGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TechnicianDailyHoursGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TechnicianDailyHoursCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TechnicianDailyHoursCountAggregateOutputType> | number
         }
       }
     }
@@ -608,9 +683,11 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  title: 'title',
   username: 'username',
   email: 'email',
   passwordHash: 'passwordHash',
+  sessionVersion: 'sessionVersion',
   role: 'role',
   status: 'status',
   createdAt: 'createdAt',
@@ -619,6 +696,24 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const TechnicianDailyHoursScalarFieldEnum = {
+  technicianId: 'technicianId',
+  date: 'date',
+  hoursProduced: 'hoursProduced',
+  hoursWorked: 'hoursWorked',
+  emergencyHours: 'emergencyHours',
+  warrantyHours: 'warrantyHours',
+  overtimeHours: 'overtimeHours',
+  workStatus: 'workStatus',
+  notes: 'notes',
+  savedAt: 'savedAt',
+  savedByName: 'savedByName',
+  wasUpdated: 'wasUpdated'
+} as const
+
+export type TechnicianDailyHoursScalarFieldEnum = (typeof TechnicianDailyHoursScalarFieldEnum)[keyof typeof TechnicianDailyHoursScalarFieldEnum]
 
 
 export const DepartmentScalarFieldEnum = {
@@ -677,6 +772,20 @@ export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'UserRole'
  */
 export type EnumUserRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserRole'>
@@ -719,16 +828,51 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'Int'
+ * Reference to a field of type 'Decimal'
  */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
     
 
 
 /**
- * Reference to a field of type 'Int[]'
+ * Reference to a field of type 'Decimal[]'
  */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TechnicianWorkStatus'
+ */
+export type EnumTechnicianWorkStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TechnicianWorkStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TechnicianWorkStatus[]'
+ */
+export type ListEnumTechnicianWorkStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TechnicianWorkStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -883,6 +1027,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  technicianDailyHours?: Prisma.TechnicianDailyHoursOmit
   department?: Prisma.DepartmentOmit
 }
 

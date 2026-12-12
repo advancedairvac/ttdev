@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 
 import SvgIcon from "@/components/icons/svg-icons";
 import CustomDateCalendar from "@/components/ui/custom-date-calendar";
-import { toDateKey } from "@/lib/date/date-key";
+import MonthPicker from "@/components/ui/month-picker";
+import { datePeriodStart, toDateKey } from "@/lib/date/date-key";
 
 const dateLabel = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -12,6 +13,7 @@ const dateLabel = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 const firstDate = "0001-01-01";
+const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
 const arrowClass =
   "flex size-11 items-center justify-center hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
 
@@ -29,8 +31,12 @@ function subscribeToToday(notify) {
   };
 }
 
-export default function DateNavigation({ value, onChange }) {
-  const today = useSyncExternalStore(subscribeToToday, getToday, () => "");
+export function useToday() {
+  return useSyncExternalStore(subscribeToToday, getToday, () => "");
+}
+
+export default function DateNavigation({ value, onChange, unit = "day" }) {
+  const today = useToday();
   const [internalDate, setInternalDate] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
   const card = useRef(null);
@@ -38,8 +44,13 @@ export default function DateNavigation({ value, onChange }) {
   const calendarId = useId();
 
   const selectedDate = value || internalDate;
-  const date = today && selectedDate && selectedDate <= today ? selectedDate : today;
-  const displayDate = date ? dateLabel.format(new Date(date + "T12:00:00")) : "—";
+  const date = datePeriodStart(today && selectedDate && selectedDate <= today ? selectedDate : today, unit);
+  const currentPeriod = datePeriodStart(today, unit);
+  const first = date ? new Date(date + "T12:00:00") : null;
+  const last = first && new Date(first);
+  if (unit === "week" && last) last.setDate(last.getDate() + 6);
+  const displayDate = !first ? "-" : unit === "month" ? monthLabel.format(first)
+    : unit === "week" ? dateLabel.formatRange(first, last) : dateLabel.format(first);
 
   useEffect(() => {
     if (!calendarOpen) return;
@@ -64,9 +75,10 @@ export default function DateNavigation({ value, onChange }) {
     onChange?.(next);
   }
 
-  function stepDay(amount) {
+  function stepPeriod(amount) {
     const next = new Date(date + "T12:00:00");
-    next.setDate(next.getDate() + amount);
+    if (unit === "month") next.setMonth(next.getMonth() + amount);
+    else next.setDate(next.getDate() + amount * (unit === "week" ? 7 : 1));
     selectDate(toDateKey(next));
     setCalendarOpen(false);
   }
@@ -89,10 +101,10 @@ export default function DateNavigation({ value, onChange }) {
       >
         <button
           type="button"
-          aria-label="Previous day"
+          aria-label={`Previous ${unit}`}
           className={arrowClass}
           disabled={!date || date === firstDate}
-          onClick={() => stepDay(-1)}
+          onClick={() => stepPeriod(-1)}
         >
           <SvgIcon name="chevronRight" className="inline-flex h-3 w-2 rotate-180 [&>svg]:size-full" />
         </button>
@@ -100,7 +112,7 @@ export default function DateNavigation({ value, onChange }) {
         <button
           ref={trigger}
           type="button"
-          aria-label={date ? `Choose date. Selected date is ${displayDate}` : "Choose date"}
+          aria-label={date ? `Choose ${unit}. Selected: ${displayDate}` : `Choose ${unit}`}
           aria-expanded={calendarOpen}
           aria-controls={calendarOpen ? calendarId : undefined}
           disabled={!date}
@@ -113,21 +125,28 @@ export default function DateNavigation({ value, onChange }) {
 
         <button
           type="button"
-          aria-label="Next day"
+          aria-label={`Next ${unit}`}
           className={arrowClass}
-          disabled={!date || date >= today}
-          onClick={() => stepDay(1)}
+          disabled={!date || date >= currentPeriod}
+          onClick={() => stepPeriod(1)}
         >
           <SvgIcon name="chevronRight" className="inline-flex h-3 w-2 [&>svg]:size-full" />
         </button>
       </div>
 
-      {calendarOpen && (
+      {calendarOpen && date && unit === "month" && (
+        <MonthPicker id={calendarId} value={date} max={today} onChange={(next) => {
+          selectDate(next);
+          closeCalendar();
+        }} />
+      )}
+      {calendarOpen && date && unit !== "month" && (
         <CustomDateCalendar
           id={calendarId}
           value={date}
           min={firstDate}
           max={today}
+          selectWeek={unit === "week"}
           onChange={(next) => {
             selectDate(next);
             closeCalendar();

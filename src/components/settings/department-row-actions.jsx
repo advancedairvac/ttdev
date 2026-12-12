@@ -6,59 +6,35 @@ import DepartmentActionForm from "@/components/settings/department-action-form";
 import Input from "@/components/ui/input";
 
 const dialogClass = "m-auto w-[min(100%-2rem,32rem)] border border-neutral-300 bg-white p-5 text-left backdrop:bg-black/30";
+const actionClass = "inline-flex min-h-8 items-center justify-center border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black";
 
 export default function DepartmentRowActions({ name, onEdit, onDelete }) {
   const id = useId();
   const trigger = useRef(null);
-  const menu = useRef(null);
   const editDialog = useRef(null);
   const deleteDialog = useRef(null);
 
-  function positionMenu(event) {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const openUp = window.innerHeight - bounds.bottom < 160;
-    Object.assign(menu.current.style, {
-      right: Math.max(8, window.innerWidth - bounds.right) + "px",
-      top: openUp ? "auto" : bounds.bottom + 4 + "px",
-      bottom: openUp ? window.innerHeight - bounds.top + 4 + "px" : "auto",
-    });
-  }
-
-  function openDialog(dialog) {
-    menu.current.hidePopover();
+  function openDialog(event, dialog) {
+    trigger.current = event.currentTarget;
     dialog.current.showModal();
   }
 
   return (
     <>
-      <button
-        type="button"
-        aria-label={`Actions for ${name}`}
-        ref={trigger}
-        popoverTarget={id}
-        onClick={positionMenu}
-        className="inline-flex size-9 items-center justify-center text-lg font-semibold leading-none hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black"
-      >
-        <span aria-hidden="true">⋯</span>
-      </button>
-
-      <div
-        id={id}
-        ref={menu}
-        popover="auto"
-        className="fixed inset-auto m-0 w-44 space-y-1 border border-neutral-300 bg-white p-2 text-left shadow-md"
-      >
+      <div className="inline-flex items-center gap-2 whitespace-nowrap">
         <button
           type="button"
-          onClick={() => openDialog(editDialog)}
-          className="block min-h-10 w-full px-3 text-left text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black"
+          aria-label={`Edit ${name}`}
+          onClick={(event) => openDialog(event, editDialog)}
+          className={`${actionClass} border-neutral-300 text-black hover:border-black hover:bg-neutral-100`}
         >
           Edit
         </button>
         <button
           type="button"
-          onClick={() => openDialog(deleteDialog)}
-          className="block min-h-10 w-full px-3 text-left text-sm text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black"
+          aria-label={`Delete ${name}`}
+          onClick={(event) => openDialog(event, deleteDialog)}
+          className={`${actionClass} border-red-300 text-red-700 hover:border-red-700 hover:bg-red-50`}
         >
           Delete
         </button>

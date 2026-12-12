@@ -36,7 +36,7 @@ export function PageTaglineDisplay() {
 
   return (
     <section className="mb-10 mt-[120px] max-w-full pt-4 sm:mt-24 sm:pt-5">
-      <p className="max-w-xs text-base lg:text-xl font-semibold leading-snug text-neutral-950 ">
+      <p className="max-w-xs whitespace-pre-line text-base lg:text-xl font-semibold leading-snug text-neutral-950 ">
         {context.tagline}
       </p>
     </section>

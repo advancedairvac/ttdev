@@ -17,24 +17,70 @@ enum UserStatus {
   ACTIVE
   INVITED
   TERMINATED
+  LEAVE
+}
+
+enum TechnicianWorkStatus {
+  NO_DATA_RECEIVED
+  WORKED
+  CALLED_OUT
+}
+
+enum ReportFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum ReportWeekday {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
 }
 
 model User {
-  id           String      @id @default(cuid())
-  name         String
-  username     String?     @unique
-  email        String      @unique
-  passwordHash String?
-  role         UserRole    @default(TECHNICIAN)
-  status       UserStatus  @default(ACTIVE)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  departmentId String?
-  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  id             String                 @id @default(cuid())
+  name           String
+  title          String?
+  username       String?                @unique
+  email          String                 @unique
+  passwordHash   String?
+  sessionVersion Int                    @default(0)
+  role           UserRole               @default(TECHNICIAN)
+  status         UserStatus             @default(ACTIVE)
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  departmentId   String?
+  department     Department?            @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  dailyHours     TechnicianDailyHours[]
+  reportSubscriptions ScheduledReportRecipient[]
 
   @@index([role])
   @@index([status])
   @@index([departmentId])
+}
+
+model TechnicianDailyHours {
+  technicianId  String
+  date          DateTime @db.Date
+  hoursProduced Decimal? @db.Decimal(6, 2)
+  hoursWorked    Decimal? @db.Decimal(6, 2)
+  emergencyHours Decimal? @db.Decimal(6, 2)
+  warrantyHours  Decimal? @db.Decimal(6, 2)
+  overtimeHours  Decimal? @db.Decimal(6, 2)
+  workStatus     TechnicianWorkStatus @default(NO_DATA_RECEIVED)
+  notes          String?
+  savedAt        DateTime?
+  savedByName    String?
+  wasUpdated     Boolean  @default(false)
+  technician    User     @relation(fields: [technicianId], references: [id], onDelete: Restrict)
+
+  @@id([technicianId, date])
+  @@index([date])
 }
 
 model Department {
@@ -44,4 +90,37 @@ model Department {
   users     User[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ScheduledReport {
+  id               String                          @id @default(cuid())
+  name             String                          @db.VarChar(100)
+  subject          String                          @db.VarChar(200)
+  schedules        ReportFrequency[]
+  days             ReportWeekday[]                 @default([])
+  reportingTime    String                          @db.VarChar(5)
+  timezone         String
+  createdAt        DateTime                        @default(now())
+  updatedAt        DateTime                        @updatedAt
+  recipients       ScheduledReportRecipient[]
+  customRecipients ScheduledReportCustomRecipient[]
+}
+
+model ScheduledReportRecipient {
+  reportId String
+  userId   String
+  report   ScheduledReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reportId, userId])
+  @@index([userId])
+}
+
+model ScheduledReportCustomRecipient {
+  reportId String
+  email    String          @db.VarChar(254)
+  name     String          @db.VarChar(100)
+  report   ScheduledReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@id([reportId, email])
 }

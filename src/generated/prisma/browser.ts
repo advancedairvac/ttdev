@@ -23,6 +23,11 @@ export * from './enums.ts';
  */
 export type User = Prisma.UserModel
 /**
+ * Model TechnicianDailyHours
+ * 
+ */
+export type TechnicianDailyHours = Prisma.TechnicianDailyHoursModel
+/**
  * Model Department
  * 
  */

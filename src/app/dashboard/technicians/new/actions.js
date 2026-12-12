@@ -5,32 +5,25 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { recordServerError } from "@/lib/server-diagnostics";
+import { readTechnicianFields } from "@/lib/technician-fields";
 
 export async function prepareTechnicianInvite(_previousState, formData) {
   if (!(await getAuthenticatedUser())) redirect("/login");
 
-  const name = String(formData.get("name") ?? "").trim().slice(0, 101);
-  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 255);
-  const values = { name, email };
-  const errors = {};
-
-  if (!name || name.length > 100) errors.name = "Enter a name with up to 100 characters.";
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = "Enter a valid email address.";
-  }
+  const { values, errors } = readTechnicianFields(formData);
   if (Object.keys(errors).length) return { values, errors };
 
   const duplicate = "That email is already in use.";
 
   try {
     const existing = await prisma.user.findFirst({
-      where: { email: { equals: email, mode: "insensitive" } },
+      where: { email: { equals: values.email, mode: "insensitive" } },
       select: { id: true },
     });
     if (existing) return { values, error: duplicate };
 
     await prisma.user.create({
-      data: { ...values, role: "TECHNICIAN", status: "INVITED" },
+      data: { ...values, title: values.title || null, role: "TECHNICIAN", status: "INVITED" },
       select: { id: true },
     });
     return { success: "Invitation saved as pending. Email delivery is not configured." };

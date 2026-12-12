@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  TechnicianDailyHours: 'TechnicianDailyHours',
   Department: 'Department'
 } as const
 
@@ -74,9 +75,11 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  title: 'title',
   username: 'username',
   email: 'email',
   passwordHash: 'passwordHash',
+  sessionVersion: 'sessionVersion',
   role: 'role',
   status: 'status',
   createdAt: 'createdAt',
@@ -85,6 +88,24 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const TechnicianDailyHoursScalarFieldEnum = {
+  technicianId: 'technicianId',
+  date: 'date',
+  hoursProduced: 'hoursProduced',
+  hoursWorked: 'hoursWorked',
+  emergencyHours: 'emergencyHours',
+  warrantyHours: 'warrantyHours',
+  overtimeHours: 'overtimeHours',
+  workStatus: 'workStatus',
+  notes: 'notes',
+  savedAt: 'savedAt',
+  savedByName: 'savedByName',
+  wasUpdated: 'wasUpdated'
+} as const
+
+export type TechnicianDailyHoursScalarFieldEnum = (typeof TechnicianDailyHoursScalarFieldEnum)[keyof typeof TechnicianDailyHoursScalarFieldEnum]
 
 
 export const DepartmentScalarFieldEnum = {

@@ -1,0 +1,3 @@
+ALTER TABLE "TechnicianDailyHours"
+  ADD COLUMN IF NOT EXISTS "savedAt" TIMESTAMP(3),
+  ADD COLUMN IF NOT EXISTS "savedByName" TEXT;

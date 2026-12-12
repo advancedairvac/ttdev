@@ -19,6 +19,7 @@ export async function createSession(user) {
   const token = await new SignJWT({
     sub: user.id,
     role: user.role,
+    sessionVersion: user.sessionVersion,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -53,15 +54,19 @@ export async function getAuthenticatedUser() {
       select: {
         id: true,
         name: true,
+        title: true,
         username: true,
         email: true,
         role: true,
         status: true,
+        createdAt: true,
+        updatedAt: true,
+        sessionVersion: true,
         department: { select: { name: true } },
       },
     });
 
-    if (!user || user.status !== "ACTIVE") return null;
+    if (!user || user.status !== "ACTIVE" || user.sessionVersion !== (payload.sessionVersion ?? 0)) return null;
 
     return user;
   } catch {

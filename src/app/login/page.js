@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }) {
 
           {/* Login Form */}
 
-          <section className="mt-5 flex flex-1 flex-col sm:mt-6">
+          <section className="flex flex-1 flex-col">
             <h1 className="max-w-[650px] text-[22px] font-semibold leading-[1.3] sm:text-[26px] lg:text-[28px]">
               Precision, productivity, profitability: Advanced.
             </h1>
