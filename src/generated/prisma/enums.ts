@@ -35,3 +35,25 @@ export const TechnicianWorkStatus = {
 } as const
 
 export type TechnicianWorkStatus = (typeof TechnicianWorkStatus)[keyof typeof TechnicianWorkStatus]
+
+
+export const ReportFrequency = {
+  DAILY: 'DAILY',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY'
+} as const
+
+export type ReportFrequency = (typeof ReportFrequency)[keyof typeof ReportFrequency]
+
+
+export const ReportWeekday = {
+  MON: 'MON',
+  TUE: 'TUE',
+  WED: 'WED',
+  THU: 'THU',
+  FRI: 'FRI',
+  SAT: 'SAT',
+  SUN: 'SUN'
+} as const
+
+export type ReportWeekday = (typeof ReportWeekday)[keyof typeof ReportWeekday]

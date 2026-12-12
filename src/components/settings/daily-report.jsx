@@ -57,10 +57,10 @@ export default function DailyReport({ date, technicians }) {
   const header = (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-4 pb-3">
       <p className="text-xs font-medium text-neutral-600"><strong className="text-black">Tech Tracker</strong> / Daily Report</p>
-      <div className="col-start-2 row-start-1 justify-self-end sm:row-span-2 sm:self-end">
+      <div data-report-efficiency className="col-start-2 row-start-1 justify-self-end sm:row-span-2 sm:self-end">
         <EfficiencyRing percentage={totals && getEfficiency(totals[0], totals[1])} reportSize />
       </div>
-      <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-neutral-600 sm:col-span-1 sm:gap-x-3">
+      <div data-report-summary className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-neutral-600 sm:col-span-1 sm:gap-x-3">
         <SvgIcon name="calendar" className="inline-flex size-5 shrink-0 [&>svg]:size-full" />
         <time dateTime={date} className="text-sm font-semibold uppercase">{dateLabel.format(new Date(date + "T00:00:00Z"))}</time>
         <span aria-hidden="true">/</span>

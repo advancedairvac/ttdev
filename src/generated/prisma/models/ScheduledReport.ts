@@ -208,6 +208,7 @@ export type ScheduledReportWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ScheduledReport"> | Date | string
   recipients?: Prisma.ScheduledReportRecipientListRelationFilter
   customRecipients?: Prisma.ScheduledReportCustomRecipientListRelationFilter
+  deliveries?: Prisma.ScheduledReportDeliveryListRelationFilter
 }
 
 export type ScheduledReportOrderByWithRelationInput = {
@@ -222,6 +223,7 @@ export type ScheduledReportOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   recipients?: Prisma.ScheduledReportRecipientOrderByRelationAggregateInput
   customRecipients?: Prisma.ScheduledReportCustomRecipientOrderByRelationAggregateInput
+  deliveries?: Prisma.ScheduledReportDeliveryOrderByRelationAggregateInput
 }
 
 export type ScheduledReportWhereUniqueInput = Prisma.AtLeast<{
@@ -239,6 +241,7 @@ export type ScheduledReportWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ScheduledReport"> | Date | string
   recipients?: Prisma.ScheduledReportRecipientListRelationFilter
   customRecipients?: Prisma.ScheduledReportCustomRecipientListRelationFilter
+  deliveries?: Prisma.ScheduledReportDeliveryListRelationFilter
 }, "id">
 
 export type ScheduledReportOrderByWithAggregationInput = {
@@ -283,6 +286,7 @@ export type ScheduledReportCreateInput = {
   updatedAt?: Date | string
   recipients?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutReportInput
   customRecipients?: Prisma.ScheduledReportCustomRecipientCreateNestedManyWithoutReportInput
+  deliveries?: Prisma.ScheduledReportDeliveryCreateNestedManyWithoutReportInput
 }
 
 export type ScheduledReportUncheckedCreateInput = {
@@ -297,6 +301,7 @@ export type ScheduledReportUncheckedCreateInput = {
   updatedAt?: Date | string
   recipients?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutReportInput
   customRecipients?: Prisma.ScheduledReportCustomRecipientUncheckedCreateNestedManyWithoutReportInput
+  deliveries?: Prisma.ScheduledReportDeliveryUncheckedCreateNestedManyWithoutReportInput
 }
 
 export type ScheduledReportUpdateInput = {
@@ -311,6 +316,7 @@ export type ScheduledReportUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ScheduledReportRecipientUpdateManyWithoutReportNestedInput
   customRecipients?: Prisma.ScheduledReportCustomRecipientUpdateManyWithoutReportNestedInput
+  deliveries?: Prisma.ScheduledReportDeliveryUpdateManyWithoutReportNestedInput
 }
 
 export type ScheduledReportUncheckedUpdateInput = {
@@ -325,6 +331,7 @@ export type ScheduledReportUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutReportNestedInput
   customRecipients?: Prisma.ScheduledReportCustomRecipientUncheckedUpdateManyWithoutReportNestedInput
+  deliveries?: Prisma.ScheduledReportDeliveryUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ScheduledReportCreateManyInput = {
@@ -462,6 +469,20 @@ export type ScheduledReportUpdateOneRequiredWithoutCustomRecipientsNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduledReportUpdateToOneWithWhereWithoutCustomRecipientsInput, Prisma.ScheduledReportUpdateWithoutCustomRecipientsInput>, Prisma.ScheduledReportUncheckedUpdateWithoutCustomRecipientsInput>
 }
 
+export type ScheduledReportCreateNestedOneWithoutDeliveriesInput = {
+  create?: Prisma.XOR<Prisma.ScheduledReportCreateWithoutDeliveriesInput, Prisma.ScheduledReportUncheckedCreateWithoutDeliveriesInput>
+  connectOrCreate?: Prisma.ScheduledReportCreateOrConnectWithoutDeliveriesInput
+  connect?: Prisma.ScheduledReportWhereUniqueInput
+}
+
+export type ScheduledReportUpdateOneRequiredWithoutDeliveriesNestedInput = {
+  create?: Prisma.XOR<Prisma.ScheduledReportCreateWithoutDeliveriesInput, Prisma.ScheduledReportUncheckedCreateWithoutDeliveriesInput>
+  connectOrCreate?: Prisma.ScheduledReportCreateOrConnectWithoutDeliveriesInput
+  upsert?: Prisma.ScheduledReportUpsertWithoutDeliveriesInput
+  connect?: Prisma.ScheduledReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduledReportUpdateToOneWithWhereWithoutDeliveriesInput, Prisma.ScheduledReportUpdateWithoutDeliveriesInput>, Prisma.ScheduledReportUncheckedUpdateWithoutDeliveriesInput>
+}
+
 export type ScheduledReportCreateWithoutRecipientsInput = {
   id?: string
   name: string
@@ -473,6 +494,7 @@ export type ScheduledReportCreateWithoutRecipientsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   customRecipients?: Prisma.ScheduledReportCustomRecipientCreateNestedManyWithoutReportInput
+  deliveries?: Prisma.ScheduledReportDeliveryCreateNestedManyWithoutReportInput
 }
 
 export type ScheduledReportUncheckedCreateWithoutRecipientsInput = {
@@ -486,6 +508,7 @@ export type ScheduledReportUncheckedCreateWithoutRecipientsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   customRecipients?: Prisma.ScheduledReportCustomRecipientUncheckedCreateNestedManyWithoutReportInput
+  deliveries?: Prisma.ScheduledReportDeliveryUncheckedCreateNestedManyWithoutReportInput
 }
 
 export type ScheduledReportCreateOrConnectWithoutRecipientsInput = {
@@ -515,6 +538,7 @@ export type ScheduledReportUpdateWithoutRecipientsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customRecipients?: Prisma.ScheduledReportCustomRecipientUpdateManyWithoutReportNestedInput
+  deliveries?: Prisma.ScheduledReportDeliveryUpdateManyWithoutReportNestedInput
 }
 
 export type ScheduledReportUncheckedUpdateWithoutRecipientsInput = {
@@ -528,6 +552,7 @@ export type ScheduledReportUncheckedUpdateWithoutRecipientsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customRecipients?: Prisma.ScheduledReportCustomRecipientUncheckedUpdateManyWithoutReportNestedInput
+  deliveries?: Prisma.ScheduledReportDeliveryUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ScheduledReportCreateWithoutCustomRecipientsInput = {
@@ -541,6 +566,7 @@ export type ScheduledReportCreateWithoutCustomRecipientsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipients?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutReportInput
+  deliveries?: Prisma.ScheduledReportDeliveryCreateNestedManyWithoutReportInput
 }
 
 export type ScheduledReportUncheckedCreateWithoutCustomRecipientsInput = {
@@ -554,6 +580,7 @@ export type ScheduledReportUncheckedCreateWithoutCustomRecipientsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipients?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutReportInput
+  deliveries?: Prisma.ScheduledReportDeliveryUncheckedCreateNestedManyWithoutReportInput
 }
 
 export type ScheduledReportCreateOrConnectWithoutCustomRecipientsInput = {
@@ -583,6 +610,7 @@ export type ScheduledReportUpdateWithoutCustomRecipientsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ScheduledReportRecipientUpdateManyWithoutReportNestedInput
+  deliveries?: Prisma.ScheduledReportDeliveryUpdateManyWithoutReportNestedInput
 }
 
 export type ScheduledReportUncheckedUpdateWithoutCustomRecipientsInput = {
@@ -596,6 +624,79 @@ export type ScheduledReportUncheckedUpdateWithoutCustomRecipientsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutReportNestedInput
+  deliveries?: Prisma.ScheduledReportDeliveryUncheckedUpdateManyWithoutReportNestedInput
+}
+
+export type ScheduledReportCreateWithoutDeliveriesInput = {
+  id?: string
+  name: string
+  subject: string
+  schedules?: Prisma.ScheduledReportCreateschedulesInput | $Enums.ReportFrequency[]
+  days?: Prisma.ScheduledReportCreatedaysInput | $Enums.ReportWeekday[]
+  reportingTime: string
+  timezone: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipients?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutReportInput
+  customRecipients?: Prisma.ScheduledReportCustomRecipientCreateNestedManyWithoutReportInput
+}
+
+export type ScheduledReportUncheckedCreateWithoutDeliveriesInput = {
+  id?: string
+  name: string
+  subject: string
+  schedules?: Prisma.ScheduledReportCreateschedulesInput | $Enums.ReportFrequency[]
+  days?: Prisma.ScheduledReportCreatedaysInput | $Enums.ReportWeekday[]
+  reportingTime: string
+  timezone: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipients?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutReportInput
+  customRecipients?: Prisma.ScheduledReportCustomRecipientUncheckedCreateNestedManyWithoutReportInput
+}
+
+export type ScheduledReportCreateOrConnectWithoutDeliveriesInput = {
+  where: Prisma.ScheduledReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.ScheduledReportCreateWithoutDeliveriesInput, Prisma.ScheduledReportUncheckedCreateWithoutDeliveriesInput>
+}
+
+export type ScheduledReportUpsertWithoutDeliveriesInput = {
+  update: Prisma.XOR<Prisma.ScheduledReportUpdateWithoutDeliveriesInput, Prisma.ScheduledReportUncheckedUpdateWithoutDeliveriesInput>
+  create: Prisma.XOR<Prisma.ScheduledReportCreateWithoutDeliveriesInput, Prisma.ScheduledReportUncheckedCreateWithoutDeliveriesInput>
+  where?: Prisma.ScheduledReportWhereInput
+}
+
+export type ScheduledReportUpdateToOneWithWhereWithoutDeliveriesInput = {
+  where?: Prisma.ScheduledReportWhereInput
+  data: Prisma.XOR<Prisma.ScheduledReportUpdateWithoutDeliveriesInput, Prisma.ScheduledReportUncheckedUpdateWithoutDeliveriesInput>
+}
+
+export type ScheduledReportUpdateWithoutDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  schedules?: Prisma.ScheduledReportUpdateschedulesInput | $Enums.ReportFrequency[]
+  days?: Prisma.ScheduledReportUpdatedaysInput | $Enums.ReportWeekday[]
+  reportingTime?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipients?: Prisma.ScheduledReportRecipientUpdateManyWithoutReportNestedInput
+  customRecipients?: Prisma.ScheduledReportCustomRecipientUpdateManyWithoutReportNestedInput
+}
+
+export type ScheduledReportUncheckedUpdateWithoutDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  schedules?: Prisma.ScheduledReportUpdateschedulesInput | $Enums.ReportFrequency[]
+  days?: Prisma.ScheduledReportUpdatedaysInput | $Enums.ReportWeekday[]
+  reportingTime?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipients?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutReportNestedInput
+  customRecipients?: Prisma.ScheduledReportCustomRecipientUncheckedUpdateManyWithoutReportNestedInput
 }
 
 
@@ -606,11 +707,13 @@ export type ScheduledReportUncheckedUpdateWithoutCustomRecipientsInput = {
 export type ScheduledReportCountOutputType = {
   recipients: number
   customRecipients: number
+  deliveries: number
 }
 
 export type ScheduledReportCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipients?: boolean | ScheduledReportCountOutputTypeCountRecipientsArgs
   customRecipients?: boolean | ScheduledReportCountOutputTypeCountCustomRecipientsArgs
+  deliveries?: boolean | ScheduledReportCountOutputTypeCountDeliveriesArgs
 }
 
 /**
@@ -637,6 +740,13 @@ export type ScheduledReportCountOutputTypeCountCustomRecipientsArgs<ExtArgs exte
   where?: Prisma.ScheduledReportCustomRecipientWhereInput
 }
 
+/**
+ * ScheduledReportCountOutputType without action
+ */
+export type ScheduledReportCountOutputTypeCountDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ScheduledReportDeliveryWhereInput
+}
+
 
 export type ScheduledReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -650,6 +760,7 @@ export type ScheduledReportSelect<ExtArgs extends runtime.Types.Extensions.Inter
   updatedAt?: boolean
   recipients?: boolean | Prisma.ScheduledReport$recipientsArgs<ExtArgs>
   customRecipients?: boolean | Prisma.ScheduledReport$customRecipientsArgs<ExtArgs>
+  deliveries?: boolean | Prisma.ScheduledReport$deliveriesArgs<ExtArgs>
   _count?: boolean | Prisma.ScheduledReportCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["scheduledReport"]>
 
@@ -693,6 +804,7 @@ export type ScheduledReportOmit<ExtArgs extends runtime.Types.Extensions.Interna
 export type ScheduledReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipients?: boolean | Prisma.ScheduledReport$recipientsArgs<ExtArgs>
   customRecipients?: boolean | Prisma.ScheduledReport$customRecipientsArgs<ExtArgs>
+  deliveries?: boolean | Prisma.ScheduledReport$deliveriesArgs<ExtArgs>
   _count?: boolean | Prisma.ScheduledReportCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ScheduledReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -703,6 +815,7 @@ export type $ScheduledReportPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     recipients: Prisma.$ScheduledReportRecipientPayload<ExtArgs>[]
     customRecipients: Prisma.$ScheduledReportCustomRecipientPayload<ExtArgs>[]
+    deliveries: Prisma.$ScheduledReportDeliveryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1110,6 +1223,7 @@ export interface Prisma__ScheduledReportClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   recipients<T extends Prisma.ScheduledReport$recipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ScheduledReport$recipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduledReportRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customRecipients<T extends Prisma.ScheduledReport$customRecipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ScheduledReport$customRecipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduledReportCustomRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  deliveries<T extends Prisma.ScheduledReport$deliveriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ScheduledReport$deliveriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduledReportDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1586,6 +1700,30 @@ export type ScheduledReport$customRecipientsArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.ScheduledReportCustomRecipientScalarFieldEnum | Prisma.ScheduledReportCustomRecipientScalarFieldEnum[]
+}
+
+/**
+ * ScheduledReport.deliveries
+ */
+export type ScheduledReport$deliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ScheduledReportDelivery
+   */
+  select?: Prisma.ScheduledReportDeliverySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ScheduledReportDelivery
+   */
+  omit?: Prisma.ScheduledReportDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ScheduledReportDeliveryInclude<ExtArgs> | null
+  where?: Prisma.ScheduledReportDeliveryWhereInput
+  orderBy?: Prisma.ScheduledReportDeliveryOrderByWithRelationInput | Prisma.ScheduledReportDeliveryOrderByWithRelationInput[]
+  cursor?: Prisma.ScheduledReportDeliveryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ScheduledReportDeliveryScalarFieldEnum | Prisma.ScheduledReportDeliveryScalarFieldEnum[]
 }
 
 /**

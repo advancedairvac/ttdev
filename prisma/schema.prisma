@@ -104,6 +104,7 @@ model ScheduledReport {
   updatedAt        DateTime                        @updatedAt
   recipients       ScheduledReportRecipient[]
   customRecipients ScheduledReportCustomRecipient[]
+  deliveries       ScheduledReportDelivery[]
 }
 
 model ScheduledReportRecipient {
@@ -123,4 +124,14 @@ model ScheduledReportCustomRecipient {
   report   ScheduledReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   @@id([reportId, email])
+}
+
+model ScheduledReportDelivery {
+  reportId     String
+  runKey       String
+  recipientKey String
+  report       ScheduledReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@id([runKey, recipientKey])
+  @@index([reportId])
 }

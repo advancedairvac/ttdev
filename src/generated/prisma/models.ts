@@ -11,4 +11,8 @@
 export type * from './models/User.ts'
 export type * from './models/TechnicianDailyHours.ts'
 export type * from './models/Department.ts'
+export type * from './models/ScheduledReport.ts'
+export type * from './models/ScheduledReportRecipient.ts'
+export type * from './models/ScheduledReportCustomRecipient.ts'
+export type * from './models/ScheduledReportDelivery.ts'
 export type * from './commonInputTypes.ts'

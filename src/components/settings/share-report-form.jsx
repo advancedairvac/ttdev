@@ -3,53 +3,59 @@
 import { useId, useState } from "react";
 
 import Input from "@/components/ui/input";
+import { sendReportEmail } from "@/app/dashboard/settings/reporting/review/actions";
 
-const reportStyles = `
-  body { max-width: 960px; margin: 32px auto; padding: 0 16px; font: 14px/1.5 Arial, sans-serif; color: #171717; }
-  svg { width: 24px; vertical-align: middle; }
-  header svg, section > div:first-child svg { width: 112px; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
-  thead { background: #eee; }
-  dl { display: flex; flex-wrap: wrap; border: 1px solid #ddd; }
-  dl > div { padding: 12px; }
-  dd { margin: 0; font-weight: bold; }
-  footer { border-top: 1px solid #ddd; margin-top: 24px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-`;
 
-export default function ShareReportForm({ previewRef, title, date }) {
+
+export default function ShareReportForm({ previewRef, title, date, period }) {
   const id = useId();
   const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  function share(event) {
+  async function share(event) {
     event.preventDefault();
+    if (sending) return;
     const preview = previewRef.current;
-    if (!date || !preview?.querySelector("table thead") || preview.querySelector('[role="status"], [role="alert"]')) {
-      setMessage("Wait for the report to finish loading before sharing.");
+    const tables = [...(preview?.querySelectorAll("table") ?? [])].filter((table) => table.tHead);
+    if (!date || !tables.length || preview.querySelector('[role="status"], [role="alert"]')) {
+      setFailed(true);
+      setMessage("Load a report with data before sending.");
       return;
     }
 
     const fields = new FormData(event.currentTarget);
-    const email = fields.get("email").trim();
-    const subject = fields.get("subject").trim() || `${title} • ${date}`;
-    const filename = `tech-tracker-${title.toLowerCase().replaceAll(" ", "-")}-${date}.html`;
-    const report = new Blob([
-      '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-      "<title>Tech Tracker Report</title><style>", reportStyles, "</style><body>", preview.outerHTML, "</body></html>",
-    ], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(report);
-    const download = document.createElement("a");
-    download.href = url;
-    download.download = filename;
-    document.body.append(download);
-    download.click();
-    download.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const payload = {
+      email: fields.get("email").trim(),
+      subject: fields.get("subject").trim() || title + " - " + date,
+      title,
+      date,
+      period: preview.querySelector("time")?.textContent.trim() || period,
+      dayStatus: preview.querySelector("[data-report-summary] p")?.innerText.trim() ?? "",
+      efficiency: preview.querySelector("[data-report-efficiency]")?.innerText.replace(/^\s*Efficiency:\s*/i, "").trim() ?? "",
+      summary: [...preview.querySelectorAll("dl > div")].map((node) => ({
+        label: node.querySelector("dt").textContent.trim(),
+        value: node.querySelector("dd").textContent.trim(),
+      })),
+      tables: tables.map((table) => ({
+        heading: table.closest("section")?.querySelector("h2")?.textContent.trim() ?? "",
+        headers: [...table.tHead.rows[0].cells].map((cell) => cell.innerText.trim()),
+        rows: [...table.tBodies].flatMap((body) => [...body.rows].map((row) => [...row.cells].map((cell) => cell.innerText.trim()))),
+      })),
+    };
 
-    const body = `Please find the Tech Tracker ${title.toLowerCase()} attached.\r\n\r\n`;
-    setMessage(`Attach ${filename} to your email draft before sending.`);
-    window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSending(true);
+    setMessage("");
+    try {
+      const result = await sendReportEmail(payload);
+      setFailed(!result.success);
+      setMessage(result.success ? "Report sent." : result.error);
+    } catch {
+      setFailed(true);
+      setMessage("Could not confirm the send. Check Resend Logs before retrying.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -57,11 +63,11 @@ export default function ShareReportForm({ previewRef, title, date }) {
       <h2 id={id} className="mb-3 text-base font-bold uppercase">Share by Email</h2>
       <form onSubmit={share} className="grid gap-3">
         <Input id={`${id}-email`} name="email" type="email" label="Recipient Email" required showRequiredIndicator={false} maxLength={254} />
-        <Input key={`${title}-${date}`} id={`${id}-subject`} name="subject" label="Subject" defaultValue={date ? `${title} • ${date}` : title} maxLength={200} />
-        <button type="submit" disabled={!date} className="min-h-11 w-fit cursor-pointer bg-black px-4 text-xs font-semibold uppercase text-white disabled:opacity-50">
-          Download Report &amp; Open Email
+        <Input key={`${title}-${date}`} id={`${id}-subject`} name="subject" label="Subject" defaultValue={date ? title + " - " + date : title} maxLength={200} />
+        <button type="submit" disabled={!date || sending} className="min-h-11 w-fit cursor-pointer bg-black px-4 text-xs font-semibold uppercase text-white disabled:opacity-50">
+          {sending ? "Sending…" : "Send"}
         </button>
-        <p role="status" className="text-xs text-neutral-600 empty:hidden">{message}</p>
+        <p role={failed ? "alert" : "status"} className={`text-xs empty:hidden ${failed ? "text-red-700" : "text-neutral-600"}`}>{message}</p>
       </form>
     </section>
   );

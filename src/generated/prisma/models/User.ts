@@ -274,6 +274,7 @@ export type UserWhereInput = {
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   dailyHours?: Prisma.TechnicianDailyHoursListRelationFilter
+  reportSubscriptions?: Prisma.ScheduledReportRecipientListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -291,6 +292,7 @@ export type UserOrderByWithRelationInput = {
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   department?: Prisma.DepartmentOrderByWithRelationInput
   dailyHours?: Prisma.TechnicianDailyHoursOrderByRelationAggregateInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -311,6 +313,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   dailyHours?: Prisma.TechnicianDailyHoursListRelationFilter
+  reportSubscriptions?: Prisma.ScheduledReportRecipientListRelationFilter
 }, "id" | "username" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -365,6 +368,7 @@ export type UserCreateInput = {
   updatedAt?: Date | string
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   dailyHours?: Prisma.TechnicianDailyHoursCreateNestedManyWithoutTechnicianInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -381,6 +385,7 @@ export type UserUncheckedCreateInput = {
   updatedAt?: Date | string
   departmentId?: string | null
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedCreateNestedManyWithoutTechnicianInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -397,6 +402,7 @@ export type UserUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   dailyHours?: Prisma.TechnicianDailyHoursUpdateManyWithoutTechnicianNestedInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -413,6 +419,7 @@ export type UserUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedUpdateManyWithoutTechnicianNestedInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -611,6 +618,20 @@ export type UserUncheckedUpdateManyWithoutDepartmentNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
+export type UserCreateNestedOneWithoutReportSubscriptionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSubscriptionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportSubscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSubscriptionsInput
+  upsert?: Prisma.UserUpsertWithoutReportSubscriptionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportSubscriptionsInput, Prisma.UserUpdateWithoutReportSubscriptionsInput>, Prisma.UserUncheckedUpdateWithoutReportSubscriptionsInput>
+}
+
 export type UserCreateWithoutDailyHoursInput = {
   id?: string
   name: string
@@ -624,6 +645,7 @@ export type UserCreateWithoutDailyHoursInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyHoursInput = {
@@ -639,6 +661,7 @@ export type UserUncheckedCreateWithoutDailyHoursInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   departmentId?: string | null
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyHoursInput = {
@@ -670,6 +693,7 @@ export type UserUpdateWithoutDailyHoursInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyHoursInput = {
@@ -685,6 +709,7 @@ export type UserUncheckedUpdateWithoutDailyHoursInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDepartmentInput = {
@@ -700,6 +725,7 @@ export type UserCreateWithoutDepartmentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   dailyHours?: Prisma.TechnicianDailyHoursCreateNestedManyWithoutTechnicianInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDepartmentInput = {
@@ -715,6 +741,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedCreateNestedManyWithoutTechnicianInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDepartmentInput = {
@@ -761,6 +788,86 @@ export type UserScalarWhereInput = {
   departmentId?: Prisma.StringNullableFilter<"User"> | string | null
 }
 
+export type UserCreateWithoutReportSubscriptionsInput = {
+  id?: string
+  name: string
+  title?: string | null
+  username?: string | null
+  email: string
+  passwordHash?: string | null
+  sessionVersion?: number
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  dailyHours?: Prisma.TechnicianDailyHoursCreateNestedManyWithoutTechnicianInput
+}
+
+export type UserUncheckedCreateWithoutReportSubscriptionsInput = {
+  id?: string
+  name: string
+  title?: string | null
+  username?: string | null
+  email: string
+  passwordHash?: string | null
+  sessionVersion?: number
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  departmentId?: string | null
+  dailyHours?: Prisma.TechnicianDailyHoursUncheckedCreateNestedManyWithoutTechnicianInput
+}
+
+export type UserCreateOrConnectWithoutReportSubscriptionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+}
+
+export type UserUpsertWithoutReportSubscriptionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportSubscriptionsInput, Prisma.UserUncheckedUpdateWithoutReportSubscriptionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportSubscriptionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportSubscriptionsInput, Prisma.UserUncheckedUpdateWithoutReportSubscriptionsInput>
+}
+
+export type UserUpdateWithoutReportSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  dailyHours?: Prisma.TechnicianDailyHoursUpdateManyWithoutTechnicianNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dailyHours?: Prisma.TechnicianDailyHoursUncheckedUpdateManyWithoutTechnicianNestedInput
+}
+
 export type UserCreateManyDepartmentInput = {
   id?: string
   name: string
@@ -788,6 +895,7 @@ export type UserUpdateWithoutDepartmentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dailyHours?: Prisma.TechnicianDailyHoursUpdateManyWithoutTechnicianNestedInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepartmentInput = {
@@ -803,6 +911,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedUpdateManyWithoutTechnicianNestedInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutDepartmentInput = {
@@ -826,10 +935,12 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
 
 export type UserCountOutputType = {
   dailyHours: number
+  reportSubscriptions: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   dailyHours?: boolean | UserCountOutputTypeCountDailyHoursArgs
+  reportSubscriptions?: boolean | UserCountOutputTypeCountReportSubscriptionsArgs
 }
 
 /**
@@ -849,6 +960,13 @@ export type UserCountOutputTypeCountDailyHoursArgs<ExtArgs extends runtime.Types
   where?: Prisma.TechnicianDailyHoursWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReportSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ScheduledReportRecipientWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -865,6 +983,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   departmentId?: boolean
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
   dailyHours?: boolean | Prisma.User$dailyHoursArgs<ExtArgs>
+  reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -919,6 +1038,7 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
   dailyHours?: boolean | Prisma.User$dailyHoursArgs<ExtArgs>
+  reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -933,6 +1053,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     department: Prisma.$DepartmentPayload<ExtArgs> | null
     dailyHours: Prisma.$TechnicianDailyHoursPayload<ExtArgs>[]
+    reportSubscriptions: Prisma.$ScheduledReportRecipientPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1343,6 +1464,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   department<T extends Prisma.User$departmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$departmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   dailyHours<T extends Prisma.User$dailyHoursArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dailyHoursArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TechnicianDailyHoursPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportSubscriptions<T extends Prisma.User$reportSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduledReportRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1825,6 +1947,30 @@ export type User$dailyHoursArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.TechnicianDailyHoursScalarFieldEnum | Prisma.TechnicianDailyHoursScalarFieldEnum[]
+}
+
+/**
+ * User.reportSubscriptions
+ */
+export type User$reportSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ScheduledReportRecipient
+   */
+  select?: Prisma.ScheduledReportRecipientSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ScheduledReportRecipient
+   */
+  omit?: Prisma.ScheduledReportRecipientOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ScheduledReportRecipientInclude<ExtArgs> | null
+  where?: Prisma.ScheduledReportRecipientWhereInput
+  orderBy?: Prisma.ScheduledReportRecipientOrderByWithRelationInput | Prisma.ScheduledReportRecipientOrderByWithRelationInput[]
+  cursor?: Prisma.ScheduledReportRecipientWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ScheduledReportRecipientScalarFieldEnum | Prisma.ScheduledReportRecipientScalarFieldEnum[]
 }
 
 /**

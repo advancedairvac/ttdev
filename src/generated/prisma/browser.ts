@@ -32,3 +32,23 @@ export type TechnicianDailyHours = Prisma.TechnicianDailyHoursModel
  * 
  */
 export type Department = Prisma.DepartmentModel
+/**
+ * Model ScheduledReport
+ * 
+ */
+export type ScheduledReport = Prisma.ScheduledReportModel
+/**
+ * Model ScheduledReportRecipient
+ * 
+ */
+export type ScheduledReportRecipient = Prisma.ScheduledReportRecipientModel
+/**
+ * Model ScheduledReportCustomRecipient
+ * 
+ */
+export type ScheduledReportCustomRecipient = Prisma.ScheduledReportCustomRecipientModel
+/**
+ * Model ScheduledReportDelivery
+ * 
+ */
+export type ScheduledReportDelivery = Prisma.ScheduledReportDeliveryModel

@@ -76,7 +76,7 @@ export default function ReportReviewFilter({ technicians }) {
           <p className="text-xs text-neutral-600">Tech Tracker v2 © 2026 Advanced Air &amp; Vacuum</p>
         </footer>
       </section>
-      <ShareReportForm key={`${title}-${date}`} previewRef={previewRef} title={title} date={date} />
+      <ShareReportForm key={`${title}-${date}`} previewRef={previewRef} title={title} date={date} period={unit === "day" ? date : period} />
     </>
   );
 }

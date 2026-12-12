@@ -53,7 +53,11 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   TechnicianDailyHours: 'TechnicianDailyHours',
-  Department: 'Department'
+  Department: 'Department',
+  ScheduledReport: 'ScheduledReport',
+  ScheduledReportRecipient: 'ScheduledReportRecipient',
+  ScheduledReportCustomRecipient: 'ScheduledReportCustomRecipient',
+  ScheduledReportDelivery: 'ScheduledReportDelivery'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -117,6 +121,47 @@ export const DepartmentScalarFieldEnum = {
 } as const
 
 export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
+
+
+export const ScheduledReportScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  subject: 'subject',
+  schedules: 'schedules',
+  days: 'days',
+  reportingTime: 'reportingTime',
+  timezone: 'timezone',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScheduledReportScalarFieldEnum = (typeof ScheduledReportScalarFieldEnum)[keyof typeof ScheduledReportScalarFieldEnum]
+
+
+export const ScheduledReportRecipientScalarFieldEnum = {
+  reportId: 'reportId',
+  userId: 'userId'
+} as const
+
+export type ScheduledReportRecipientScalarFieldEnum = (typeof ScheduledReportRecipientScalarFieldEnum)[keyof typeof ScheduledReportRecipientScalarFieldEnum]
+
+
+export const ScheduledReportCustomRecipientScalarFieldEnum = {
+  reportId: 'reportId',
+  email: 'email',
+  name: 'name'
+} as const
+
+export type ScheduledReportCustomRecipientScalarFieldEnum = (typeof ScheduledReportCustomRecipientScalarFieldEnum)[keyof typeof ScheduledReportCustomRecipientScalarFieldEnum]
+
+
+export const ScheduledReportDeliveryScalarFieldEnum = {
+  reportId: 'reportId',
+  runKey: 'runKey',
+  recipientKey: 'recipientKey'
+} as const
+
+export type ScheduledReportDeliveryScalarFieldEnum = (typeof ScheduledReportDeliveryScalarFieldEnum)[keyof typeof ScheduledReportDeliveryScalarFieldEnum]
 
 
 export const SortOrder = {

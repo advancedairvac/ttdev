@@ -399,7 +399,11 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   TechnicianDailyHours: 'TechnicianDailyHours',
-  Department: 'Department'
+  Department: 'Department',
+  ScheduledReport: 'ScheduledReport',
+  ScheduledReportRecipient: 'ScheduledReportRecipient',
+  ScheduledReportCustomRecipient: 'ScheduledReportCustomRecipient',
+  ScheduledReportDelivery: 'ScheduledReportDelivery'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "technicianDailyHours" | "department"
+    modelProps: "user" | "technicianDailyHours" | "department" | "scheduledReport" | "scheduledReportRecipient" | "scheduledReportCustomRecipient" | "scheduledReportDelivery"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -641,6 +645,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ScheduledReport: {
+      payload: Prisma.$ScheduledReportPayload<ExtArgs>
+      fields: Prisma.ScheduledReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScheduledReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScheduledReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>
+        }
+        findFirst: {
+          args: Prisma.ScheduledReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScheduledReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>
+        }
+        findMany: {
+          args: Prisma.ScheduledReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>[]
+        }
+        create: {
+          args: Prisma.ScheduledReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>
+        }
+        createMany: {
+          args: Prisma.ScheduledReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScheduledReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>[]
+        }
+        delete: {
+          args: Prisma.ScheduledReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>
+        }
+        update: {
+          args: Prisma.ScheduledReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScheduledReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScheduledReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScheduledReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScheduledReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportPayload>
+        }
+        aggregate: {
+          args: Prisma.ScheduledReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScheduledReport>
+        }
+        groupBy: {
+          args: Prisma.ScheduledReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScheduledReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScheduledReportRecipient: {
+      payload: Prisma.$ScheduledReportRecipientPayload<ExtArgs>
+      fields: Prisma.ScheduledReportRecipientFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScheduledReportRecipientFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScheduledReportRecipientFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>
+        }
+        findFirst: {
+          args: Prisma.ScheduledReportRecipientFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScheduledReportRecipientFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>
+        }
+        findMany: {
+          args: Prisma.ScheduledReportRecipientFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>[]
+        }
+        create: {
+          args: Prisma.ScheduledReportRecipientCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>
+        }
+        createMany: {
+          args: Prisma.ScheduledReportRecipientCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScheduledReportRecipientCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>[]
+        }
+        delete: {
+          args: Prisma.ScheduledReportRecipientDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>
+        }
+        update: {
+          args: Prisma.ScheduledReportRecipientUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScheduledReportRecipientDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScheduledReportRecipientUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScheduledReportRecipientUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScheduledReportRecipientUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportRecipientPayload>
+        }
+        aggregate: {
+          args: Prisma.ScheduledReportRecipientAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScheduledReportRecipient>
+        }
+        groupBy: {
+          args: Prisma.ScheduledReportRecipientGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportRecipientGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScheduledReportRecipientCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportRecipientCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScheduledReportCustomRecipient: {
+      payload: Prisma.$ScheduledReportCustomRecipientPayload<ExtArgs>
+      fields: Prisma.ScheduledReportCustomRecipientFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScheduledReportCustomRecipientFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScheduledReportCustomRecipientFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>
+        }
+        findFirst: {
+          args: Prisma.ScheduledReportCustomRecipientFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScheduledReportCustomRecipientFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>
+        }
+        findMany: {
+          args: Prisma.ScheduledReportCustomRecipientFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>[]
+        }
+        create: {
+          args: Prisma.ScheduledReportCustomRecipientCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>
+        }
+        createMany: {
+          args: Prisma.ScheduledReportCustomRecipientCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScheduledReportCustomRecipientCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>[]
+        }
+        delete: {
+          args: Prisma.ScheduledReportCustomRecipientDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>
+        }
+        update: {
+          args: Prisma.ScheduledReportCustomRecipientUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScheduledReportCustomRecipientDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScheduledReportCustomRecipientUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScheduledReportCustomRecipientUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScheduledReportCustomRecipientUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportCustomRecipientPayload>
+        }
+        aggregate: {
+          args: Prisma.ScheduledReportCustomRecipientAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScheduledReportCustomRecipient>
+        }
+        groupBy: {
+          args: Prisma.ScheduledReportCustomRecipientGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportCustomRecipientGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScheduledReportCustomRecipientCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportCustomRecipientCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScheduledReportDelivery: {
+      payload: Prisma.$ScheduledReportDeliveryPayload<ExtArgs>
+      fields: Prisma.ScheduledReportDeliveryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScheduledReportDeliveryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScheduledReportDeliveryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>
+        }
+        findFirst: {
+          args: Prisma.ScheduledReportDeliveryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScheduledReportDeliveryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>
+        }
+        findMany: {
+          args: Prisma.ScheduledReportDeliveryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>[]
+        }
+        create: {
+          args: Prisma.ScheduledReportDeliveryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>
+        }
+        createMany: {
+          args: Prisma.ScheduledReportDeliveryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScheduledReportDeliveryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>[]
+        }
+        delete: {
+          args: Prisma.ScheduledReportDeliveryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>
+        }
+        update: {
+          args: Prisma.ScheduledReportDeliveryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScheduledReportDeliveryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScheduledReportDeliveryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScheduledReportDeliveryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScheduledReportDeliveryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledReportDeliveryPayload>
+        }
+        aggregate: {
+          args: Prisma.ScheduledReportDeliveryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScheduledReportDelivery>
+        }
+        groupBy: {
+          args: Prisma.ScheduledReportDeliveryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportDeliveryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScheduledReportDeliveryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledReportDeliveryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -725,6 +1025,47 @@ export const DepartmentScalarFieldEnum = {
 } as const
 
 export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
+
+
+export const ScheduledReportScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  subject: 'subject',
+  schedules: 'schedules',
+  days: 'days',
+  reportingTime: 'reportingTime',
+  timezone: 'timezone',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScheduledReportScalarFieldEnum = (typeof ScheduledReportScalarFieldEnum)[keyof typeof ScheduledReportScalarFieldEnum]
+
+
+export const ScheduledReportRecipientScalarFieldEnum = {
+  reportId: 'reportId',
+  userId: 'userId'
+} as const
+
+export type ScheduledReportRecipientScalarFieldEnum = (typeof ScheduledReportRecipientScalarFieldEnum)[keyof typeof ScheduledReportRecipientScalarFieldEnum]
+
+
+export const ScheduledReportCustomRecipientScalarFieldEnum = {
+  reportId: 'reportId',
+  email: 'email',
+  name: 'name'
+} as const
+
+export type ScheduledReportCustomRecipientScalarFieldEnum = (typeof ScheduledReportCustomRecipientScalarFieldEnum)[keyof typeof ScheduledReportCustomRecipientScalarFieldEnum]
+
+
+export const ScheduledReportDeliveryScalarFieldEnum = {
+  reportId: 'reportId',
+  runKey: 'runKey',
+  recipientKey: 'recipientKey'
+} as const
+
+export type ScheduledReportDeliveryScalarFieldEnum = (typeof ScheduledReportDeliveryScalarFieldEnum)[keyof typeof ScheduledReportDeliveryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -859,6 +1200,34 @@ export type ListEnumTechnicianWorkStatusFieldRefInput<$PrismaModel> = FieldRefIn
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportFrequency[]'
+ */
+export type ListEnumReportFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportFrequency[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportFrequency'
+ */
+export type EnumReportFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportFrequency'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportWeekday[]'
+ */
+export type ListEnumReportWeekdayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportWeekday[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReportWeekday'
+ */
+export type EnumReportWeekdayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportWeekday'>
     
 
 
@@ -1029,6 +1398,10 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   technicianDailyHours?: Prisma.TechnicianDailyHoursOmit
   department?: Prisma.DepartmentOmit
+  scheduledReport?: Prisma.ScheduledReportOmit
+  scheduledReportRecipient?: Prisma.ScheduledReportRecipientOmit
+  scheduledReportCustomRecipient?: Prisma.ScheduledReportCustomRecipientOmit
+  scheduledReportDelivery?: Prisma.ScheduledReportDeliveryOmit
 }
 
 /* Types for Logging */
