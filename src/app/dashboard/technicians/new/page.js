@@ -15,7 +15,7 @@ export default function NewTechnicianPage() {
       />
 
       <h1 className="sr-only">New Technician</h1>
-      <TechnicianForm onSubmit={prepareTechnicianInvite} />
+      <TechnicianForm onSubmit={prepareTechnicianInvite} pendingLabel="Sending Invite…" />
       <PageTagline>A cord of many strands is not quickly broken.</PageTagline>
     </>
   );

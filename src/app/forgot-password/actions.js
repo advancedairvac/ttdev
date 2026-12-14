@@ -1,0 +1,82 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+
+import { hashToken, isValidAccountLink } from "@/lib/account-recovery";
+import { sendAccountRecovery } from "@/lib/account-recovery-email";
+import { prisma } from "@/lib/prisma";
+import { recordServerError } from "@/lib/server-diagnostics";
+
+const genericResponse = { message: "If an active account matches, recovery instructions will be sent to its registered email address." };
+const route = "/forgot-password";
+
+export async function requestAccountRecovery(kind, _state, formData) {
+  const identifier = String(formData.get("identifier") ?? "").trim();
+  if (!["username", "password"].includes(kind) || !identifier || identifier.length > 254) return genericResponse;
+
+  try {
+    const matches = await prisma.user.findMany({
+      where: {
+        status: "ACTIVE",
+        passwordHash: { not: null },
+        OR: [
+          { email: { equals: identifier, mode: "insensitive" } },
+          ...(kind === "password" ? [{ username: { equals: identifier, mode: "insensitive" } }] : []),
+        ],
+      },
+      select: { id: true, email: true, username: true, sessionVersion: true },
+      take: 2,
+    });
+    if (matches.length !== 1) return genericResponse;
+    const [user] = matches;
+
+    await sendAccountRecovery(user, kind);
+  } catch {
+    recordServerError(route, "Account recovery email could not be sent.");
+  }
+  return genericResponse;
+}
+
+export async function resetPassword(_state, formData) {
+  return setPassword(formData, "password");
+}
+
+export async function acceptTechnicianInvite(_state, formData) {
+  return setPassword(formData, "invite");
+}
+
+async function setPassword(formData, kind) {
+  const invite = kind === "invite";
+  const token = formData.get("token");
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirmPassword") ?? "");
+  if (password.length < 12 || Buffer.byteLength(password, "utf8") > 72) {
+    return { error: "Use at least 12 characters and no more than 72 UTF-8 bytes." };
+  }
+  if (password !== confirm) return { error: "The passwords do not match." };
+
+  const invalid = { error: "This reset link is invalid, expired, or already used." };
+  try {
+    if (!(await isValidAccountLink(token, kind))) return invalid;
+    const passwordHash = await bcrypt.hash(password, 12);
+    const changed = await prisma.$transaction(async (tx) => {
+      const [request] = await tx.$queryRaw`
+        DELETE FROM "AccountRecoveryRequest"
+        WHERE "tokenHash" = ${hashToken(token)} AND "kind" = ${kind} AND "expiresAt" > ${new Date()}
+        RETURNING "userId", "email", "sessionVersion"
+      `;
+      if (!request) return false;
+      const updated = await tx.user.updateMany({
+        where: { id: request.userId, email: request.email, sessionVersion: request.sessionVersion,
+          ...(invite ? { role: "TECHNICIAN", status: "INVITED", passwordHash: null }
+            : { status: "ACTIVE", passwordHash: { not: null } }) },
+        data: { passwordHash, sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
+      });
+      return updated.count === 1;
+    });
+    return changed ? { success: true } : invalid;
+  } catch {
+    recordServerError("/reset-password", "Password reset could not be completed.");
+    return { error: "Unable to reset your password right now. Try again." };
+  }
+}

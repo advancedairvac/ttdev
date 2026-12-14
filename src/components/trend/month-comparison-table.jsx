@@ -1,19 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
 
+import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
+import { useHours } from "@/lib/hours/use-hours";
 import { groupTechnicians } from "@/lib/group-technicians";
 
 const columns = ["CM Produced", "LM Produced", "CM Worked", "CMP - LMP"];
 const hoursFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-async function loadMonth(start, signal) {
-  const response = await fetch(`/api/dashboard/monthly-hours?start=${encodeURIComponent(start)}`, { signal });
-  if (!response.ok) throw new Error("Monthly hours request failed");
-  const { entries } = await response.json();
-  return entries;
-}
 
 function comparisonValues(current, previous) {
   const currentProduced = current?.[0];
@@ -25,42 +19,23 @@ function comparisonValues(current, previous) {
 }
 
 export default function MonthComparisonTable({ start, technicians }) {
-  const [months, setMonths] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const current = useHours(hoursUrl("monthly-hours", start));
+  const previous = useHours(hoursUrl("monthly-hours", previousPeriod(start, "month")));
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const previous = new Date(start + "T00:00:00Z");
-    previous.setUTCMonth(previous.getUTCMonth() - 1);
-
-    Promise.all([
-      loadMonth(start, controller.signal),
-      loadMonth(previous.toISOString().slice(0, 10), controller.signal),
-    ]).then((result) => {
-      if (!controller.signal.aborted) setMonths(result);
-    }).catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
-    });
-
-    return () => controller.abort();
-  }, [start, attempt]);
-
-  if (failed) {
+  if (current.failed || previous.failed) {
     return (
       <div role="alert" className="mt-4 flex gap-3 text-sm text-red-700">
         Unable to load the month comparison.
         <button type="button" className="cursor-pointer underline" onClick={() => {
-          setFailed(false);
-          setAttempt((current) => current + 1);
+          if (current.failed) current.retry();
+          if (previous.failed) previous.retry();
         }}>Retry</button>
       </div>
     );
   }
-  if (!months) return <TrendTableSkeleton columns={columns.length + 1} groups={groupTechnicians(technicians)} />;
+  if (!current.entries || !previous.entries) return <TrendTableSkeleton columns={columns.length + 1} groups={groupTechnicians(technicians)} />;
   if (!technicians.length) return <p className="mt-4 text-sm text-neutral-600">No active technicians.</p>;
 
-  const [current, previous] = months;
   return groupTechnicians(technicians).map(({ id, name, technicians: members }) => {
     const heading = /(?:dept\.?|department)$/i.test(name) || id === "unassigned" ? name : `${name} Dept.`;
 
@@ -81,7 +56,7 @@ export default function MonthComparisonTable({ start, technicians }) {
               {members.map(({ id: technicianId, name: technicianName }) => (
                 <tr key={technicianId} className="border-b border-neutral-100">
                   <th scope="row" className="whitespace-nowrap px-3 py-2 font-medium">{technicianName}</th>
-                  {comparisonValues(current[technicianId], previous[technicianId]).map((value, index) => (
+                  {comparisonValues(current.entries[technicianId], previous.entries[technicianId]).map((value, index) => (
                     <td key={columns[index]} className="whitespace-nowrap px-3 py-2 text-center">
                       {value == null ? "No Data" : hoursFormat.format(value)}
                     </td>

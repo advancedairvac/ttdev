@@ -58,6 +58,7 @@ model User {
   department     Department?            @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   dailyHours     TechnicianDailyHours[]
   reportSubscriptions ScheduledReportRecipient[]
+  recoveryRequests AccountRecoveryRequest[]
 
   @@index([role])
   @@index([status])
@@ -134,4 +135,17 @@ model ScheduledReportDelivery {
 
   @@id([runKey, recipientKey])
   @@index([reportId])
+}
+
+model AccountRecoveryRequest {
+  userId         String
+  kind           String
+  tokenHash      String   @unique
+  email          String
+  sessionVersion Int
+  requestedAt    DateTime
+  expiresAt      DateTime
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind])
 }

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
@@ -37,7 +38,7 @@ export async function createSession(user) {
   });
 }
 
-export async function getAuthenticatedUser() {
+export const getAuthenticatedUser = cache(async function getAuthenticatedUser() {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
 
@@ -72,7 +73,7 @@ export async function getAuthenticatedUser() {
   } catch {
     return null;
   }
-}
+});
 
 export async function destroySession() {
   const cookieStore = await cookies();

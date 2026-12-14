@@ -12,7 +12,6 @@ const settings = [
   ["Technicians", "technicians"],
   ["Departments", "departments"],
   ["Reporting", "reporting"],
-  ["Cache", "cache"],
   ["Backup and Restore", "backup-restore"],
 ];
 
@@ -25,12 +24,12 @@ export default async function SettingsPage() {
       <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage="Settings" />
 
       <h1 className="sr-only">My Profile</h1>
-      <div className="space-y-5">
+      <div className="w-full max-w-[42rem] space-y-5">
         <ProfileCard user={user} />
         {user.role === "ADMIN" && (
           <>
             <hr className="border-0 border-t border-neutral-300" />
-            <nav aria-label="Settings tools" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <nav aria-label="Settings tools" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
               {settings.map(([title, slug]) => (
                 <SettingsCard key={slug} title={title} href={`/dashboard/settings/${slug}`} />
               ))}

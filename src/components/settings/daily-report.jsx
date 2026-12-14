@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import EfficiencyRing from "@/components/dashboard/efficiency-ring";
 import SvgIcon from "@/components/icons/svg-icons";
 import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
+import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
+import { useHours } from "@/lib/hours/use-hours";
 import { groupTechnicians } from "@/lib/group-technicians";
 import { formatHours, getEfficiency, hourRows } from "@/lib/hours/totals";
 
@@ -30,28 +30,11 @@ function summarize(technicians, entries) {
 }
 
 export default function DailyReport({ date, technicians }) {
-  const [entries, setEntries] = useState(null);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const { entries, failed: error, retry } = useHours(
+    hoursUrl("technician-hours", date),
+    hoursUrl("technician-hours", date && previousPeriod(date, "day")),
+  );
   const groups = groupTechnicians(technicians);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function load() {
-      try {
-        const response = await fetch(`/api/dashboard/technician-hours?date=${encodeURIComponent(date)}`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Daily hours request failed");
-        const result = await response.json();
-        if (!controller.signal.aborted) setEntries(result.entries);
-      } catch {
-        if (!controller.signal.aborted) setError(true);
-      }
-    }
-
-    load();
-    return () => controller.abort();
-  }, [date, attempt]);
 
   const { totals, top, callouts, missing } = entries ? summarize(technicians, entries) : {};
   const header = (
@@ -74,10 +57,7 @@ export default function DailyReport({ date, technicians }) {
     {header}
     <div role="alert" className="flex gap-3 text-sm text-red-700">
       Unable to load the daily report.
-      <button type="button" className="cursor-pointer underline" onClick={() => {
-        setError(false);
-        setAttempt((current) => current + 1);
-      }}>Retry</button>
+      <button type="button" className="cursor-pointer underline" onClick={retry}>Retry</button>
     </div>
     </>
   );

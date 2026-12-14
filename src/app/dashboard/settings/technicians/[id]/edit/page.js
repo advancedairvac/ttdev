@@ -1,11 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 
 import TechnicianForm from "@/components/dashboard/technician-form";
-import SettingsSubpage from "@/components/settings/settings-subpage";
+import TechnicianRecoveryForm from "@/components/settings/technician-recovery-form";
+import Breadcrumbs from "@/components/ui/breadcrumbs";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-import { updateTechnician } from "./actions";
+import { sendTechnicianRecovery, updateTechnician } from "./actions";
 
 export const metadata = { title: "Edit Technician" };
 
@@ -15,21 +16,20 @@ export default async function EditTechnicianPage({ params }) {
   const canManageAccount = user.role === "ADMIN";
 
   const { id } = await params;
-  const [technician, departments] = await Promise.all([
+  const [account, departments] = await Promise.all([
     prisma.user.findUnique({
       where: { id, role: { in: canManageAccount ? ["TECHNICIAN", "ADMIN"] : ["TECHNICIAN"] } },
-      select: { name: true, email: true, title: true, username: true, status: true, role: true, departmentId: true },
+      select: { name: true, email: true, title: true, username: true, status: true, role: true, departmentId: true, passwordHash: true },
     }),
     prisma.department.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
-  if (!technician) notFound();
+  if (!account) notFound();
+  const { passwordHash, ...technician } = account;
 
   return (
     <div className="pb-8">
-      <SettingsSubpage
-        title={technician.role === "ADMIN" ? "Edit Admin" : metadata.title}
-        parent={{ label: "Technicians", href: "/dashboard/settings/technicians" }}
-      />
+      <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage={metadata.title} />
+      <h1 className="sr-only">{metadata.title}</h1>
       <div className="max-w-[700px]">
         <TechnicianForm
           initialValues={technician}
@@ -40,13 +40,10 @@ export default async function EditTechnicianPage({ params }) {
           pendingLabel="Updating…"
         />
         {canManageAccount && (
-          <button
-            type="button"
-            disabled
-            className="mt-2 h-12 w-full cursor-not-allowed border border-black bg-white px-4 text-xs font-semibold uppercase tracking-wide text-black opacity-50 lg:text-sm"
-          >
-            Reset User/Pass
-          </button>
+          <TechnicianRecoveryForm
+            sendRecovery={sendTechnicianRecovery.bind(null, id)}
+            canRecover={technician.status === "ACTIVE" && Boolean(passwordHash)}
+          />
         )}
       </div>
     </div>

@@ -1,0 +1,49 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+
+import { acceptTechnicianInvite, requestAccountRecovery, resetPassword } from "@/app/forgot-password/actions";
+import Input from "@/components/ui/input";
+
+const field = "!min-h-[42px] !border-black !px-3 !py-2 placeholder:text-black";
+const button = "mt-4 flex min-h-[38px] w-full items-center justify-center border border-black bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60";
+
+export function RecoveryRequestForm({ kind }) {
+  const [state, action, pending] = useActionState(requestAccountRecovery.bind(null, kind), {});
+  const label = kind === "username" ? "Email address" : "Email address or username";
+
+  return (
+    <form action={action} className="mt-6 flex w-full flex-col gap-[7px]">
+      {state.message && <p role="status" className="text-sm leading-6 text-neutral-700">{state.message}</p>}
+      <Input variant="plain" name="identifier" type={kind === "username" ? "email" : "text"}
+        aria-label={label} placeholder={label.toLowerCase()} autoComplete={kind === "username" ? "email" : "username"}
+        required maxLength={254} className={field} />
+      <button type="submit" disabled={pending} className={button}>
+        {pending ? "Sending…" : kind === "username" ? "Send Username" : "Send Reset Link"}
+      </button>
+    </form>
+  );
+}
+
+export function ResetPasswordForm({ token, invite = false }) {
+  const [state, action, pending] = useActionState(invite ? acceptTechnicianInvite : resetPassword, {});
+  if (state.success) return (
+    <div className="mt-6">
+      <p role="status" className="text-sm text-neutral-700">{invite ? "Your technician account is ready. Log in with your email and password." : "Your password has been updated. You can now log in."}</p>
+      <Link href="/login" className={button}>Return to Login</Link>
+    </div>
+  );
+
+  return (
+    <form action={action} className="mt-6 flex w-full flex-col gap-[7px]">
+      <input type="hidden" name="token" value={token} />
+      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      <Input variant="plain" name="password" type="password" aria-label="New password"
+        placeholder="new password" autoComplete="new-password" required minLength={12} maxLength={72} className={field} />
+      <Input variant="plain" name="confirmPassword" type="password" aria-label="Confirm new password"
+        placeholder="confirm new password" autoComplete="new-password" required minLength={12} maxLength={72} className={field} />
+      <button type="submit" disabled={pending} className={button}>{pending ? "Saving…" : invite ? "Activate Account" : "Update Password"}</button>
+    </form>
+  );
+}

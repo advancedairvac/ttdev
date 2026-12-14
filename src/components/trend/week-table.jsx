@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
 
+import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
+import { useHours } from "@/lib/hours/use-hours";
 import { groupTechnicians } from "@/lib/group-technicians";
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
@@ -24,36 +26,16 @@ function getRowHours(days, technicianId, hoursByDay) {
 }
 
 export default function WeekTable({ start, technicians }) {
-  const [entries, setEntries] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function load() {
-      try {
-        const response = await fetch(`/api/dashboard/weekly-hours?start=${encodeURIComponent(start)}`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Weekly hours request failed");
-        const result = await response.json();
-        if (!controller.signal.aborted) setEntries(result.entries);
-      } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      }
-    }
-
-    load();
-    return () => controller.abort();
-  }, [start, attempt]);
+  const { entries, failed, retry } = useHours(
+    hoursUrl("weekly-hours", start),
+    hoursUrl("weekly-hours", start && previousPeriod(start, "week")),
+  );
 
   if (failed) {
     return (
       <div role="alert" className="mt-4 flex gap-3 text-sm text-red-700">
         Unable to load weekly hours.
-        <button type="button" className="cursor-pointer underline" onClick={() => {
-          setFailed(false);
-          setAttempt((current) => current + 1);
-        }}>Retry</button>
+        <button type="button" className="cursor-pointer underline" onClick={retry}>Retry</button>
       </div>
     );
   }

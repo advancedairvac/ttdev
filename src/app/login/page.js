@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 import { redirect } from "next/navigation";
 
@@ -103,6 +104,12 @@ export default async function LoginPage({ searchParams }) {
               >
                 Log In
               </button>
+              <p className="mt-5 text-sm text-black">
+                Forgot{" "}
+                <Link href="/forgot-username" className="underline underline-offset-2 hover:text-neutral-600">username</Link>
+                {" "}or{" "}
+                <Link href="/forgot-password" className="underline underline-offset-2 hover:text-neutral-600">password</Link>?
+              </p>
             </form>
           </section>
         </div>

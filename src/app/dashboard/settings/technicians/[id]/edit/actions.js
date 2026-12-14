@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { sendAccountRecovery } from "@/lib/account-recovery-email";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { recordServerError } from "@/lib/server-diagnostics";
@@ -89,4 +90,24 @@ export async function updateTechnician(id, _previousState, formData) {
   if (id === user.id && revokeSessions) redirect("/login");
   if (revokeSessions) redirect(listPath);
   return { values, success: "Account updated." };
+}
+
+export async function sendTechnicianRecovery(id) {
+  const admin = await getAuthenticatedUser();
+  if (!admin) redirect("/login");
+  if (admin.role !== "ADMIN") return { error: "Only an administrator can send account recovery emails." };
+
+  try {
+    const account = await prisma.user.findUnique({
+      where: { id, role: { in: roles }, status: "ACTIVE", passwordHash: { not: null } },
+      select: { id: true, email: true, username: true, sessionVersion: true },
+    });
+    if (!account) return { error: "Recovery is available for active accounts with a password." };
+    const sent = await sendAccountRecovery(account, "password", { includeUsername: true });
+    return sent ? { success: "Sign-in details and a password reset link were sent to this account’s email." }
+      : { error: "A link was recently requested. Wait five minutes before sending another." };
+  } catch {
+    recordServerError(listPath, "Account recovery email could not be sent");
+    return { error: "Unable to confirm the recovery email. Try again shortly." };
+  }
 }

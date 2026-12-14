@@ -19,8 +19,12 @@ function renderTable({ heading, headers, rows }) {
 
 export async function deliverReportEmail({ email, subject, title, date, period, dayStatus, efficiency, summary, tables }, idempotencyKey) {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return { error: "Set RESEND_API_KEY and RESEND_FROM_EMAIL to send reports." };
+  const configuredFrom = process.env.RESEND_FROM_EMAIL?.trim();
+  if (!apiKey || !configuredFrom) return { error: "Set RESEND_API_KEY and RESEND_FROM_EMAIL to send reports." };
+
+  const senderAddress = configuredFrom.match(/<([^<>]+)>$/)?.[1].trim() ?? configuredFrom;
+  const senderName = title.replace(/ Report$/, " Technician Report");
+  const from = `${senderName} <${senderAddress}>`;
 
   const html = `<style>
       @media only screen and (max-width: 600px) {

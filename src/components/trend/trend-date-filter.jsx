@@ -126,8 +126,6 @@ export default function TrendDateFilter({ techniciansPromise }) {
     report,
     start: filterStart,
     end: filterEnd,
-    ...(department === "all" ? {} : { department }),
-    ...(technician === "all" ? {} : { technician }),
   }).toString() : null;
 
   function closeCalendar() {
@@ -290,11 +288,11 @@ function TrendResults({ techniciansPromise, report, start, hasReportFilters, dep
       )}
       {eventQuery && (
         <TrendEventTable
-          key={eventQuery}
+          key={`${eventQuery}:${department}:${technician}`}
           query={eventQuery}
           label={reportOptions.find(([value]) => value === report)[1]}
           callouts={report === "callouts"}
-          technicians={matchingTechnicians}
+          technicians={matchingTechnicians.filter(({ id }) => technician === "all" || id === technician)}
         />
       )}
     </>
