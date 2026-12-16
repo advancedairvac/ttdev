@@ -71,7 +71,12 @@ export default function TrendEventTable({ query, label, callouts, technicians })
                         <span className="break-words">{technicianName}</span>
                         <span className="relative text-center underline">
                           {formatTotal(technicianTotal)}
-                          {open && <span aria-hidden="true" className="absolute right-0 no-underline">×</span>}
+                          {open && (
+                            <span aria-hidden="true" className="pointer-events-none absolute right-0 top-1/2 size-[22px] -translate-y-1/2">
+                              <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 rotate-45 bg-current" />
+                              <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 -rotate-45 bg-current" />
+                            </span>
+                          )}
                         </span>
                       </button>
                     </td>
@@ -99,3 +104,4 @@ export default function TrendEventTable({ query, label, callouts, technicians })
     );
   });
 }
+
