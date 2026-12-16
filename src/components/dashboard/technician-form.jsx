@@ -28,7 +28,7 @@ export default function TechnicianForm({
   );
 
   return (
-    <section className="w-full max-w-[700px]">
+    <section className="w-full max-w-[700px] lg:mx-auto">
       <form action={action} className="w-full">
         <fieldset disabled={pending} className="flex w-full min-w-0 flex-col gap-[9px]">
           <Input

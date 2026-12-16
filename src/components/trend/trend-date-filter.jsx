@@ -158,7 +158,7 @@ export default function TrendDateFilter({ techniciansPromise }) {
   }
 
   return (
-    <div className={`flex w-full min-w-0 flex-col gap-3 ${report === "week" || monthly ? "max-w-[60rem]" : "max-w-[42rem]"}`}>
+    <div className={`flex w-full min-w-0 flex-col gap-3 lg:mx-auto ${report === "week" || monthly ? "max-w-[60rem]" : "max-w-[42rem]"}`}>
       <PageTagline>{reportTaglines[report]}</PageTagline>
       <div className="w-full max-w-[42rem] border border-neutral-300 bg-white" onKeyDown={(event) => {
         if (calendarOpen && event.key === "Escape") closeCalendar();

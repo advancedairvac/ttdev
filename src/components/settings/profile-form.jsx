@@ -17,7 +17,7 @@ export default function ProfileForm({ initialValues }) {
   const values = state.values ?? initialValues;
 
   return (
-    <form action={action} className="w-full max-w-[700px]">
+    <form action={action} className="w-full max-w-[700px] lg:mx-auto">
       <fieldset key={JSON.stringify(values)} disabled={pending} className="flex min-w-0 flex-col gap-[9px]">
         {fields.map((field) => (
           <Input key={field.name} {...field} defaultValue={values[field.name]} error={state.errors?.[field.name]} />

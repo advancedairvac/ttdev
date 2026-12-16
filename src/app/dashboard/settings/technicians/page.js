@@ -63,7 +63,7 @@ export default async function TechniciansPage({ searchParams }) {
   return (
     <div className="pb-8">
       <SettingsSubpage title={metadata.title} />
-      <div className="flex w-full min-w-0 max-w-[48rem] flex-col gap-3">
+      <div className="flex w-full min-w-0 max-w-[48rem] flex-col gap-3 lg:mx-auto">
         <div className="w-full max-w-[42rem]">
           <TechnicianStatusFilter value={selectedStatus} options={[...statuses]} />
         </div>

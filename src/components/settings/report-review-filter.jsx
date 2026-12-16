@@ -34,49 +34,51 @@ export default function ReportReviewFilter({ technicians }) {
     <>
       <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage="Review Report" />
       <h1 className="sr-only">{title}</h1>
-      <div className="flex w-full max-w-[42rem] flex-col gap-3">
-        <DateNavigation key={unit} unit={unit} value={date}
-          onChange={(value) => setSelections((current) => ({ ...current, [unit]: value }))} />
-        <Input
-          as="select"
-          variant="plain"
-          name="reportFrequency"
-          aria-label="Report type"
-          className="cursor-pointer uppercase"
-          hideEmptyOption
-          value={frequency}
-          onChange={(event) => setFrequency(event.target.value)}
-        >
-          {reportFrequencies.map((value) => <option key={value} value={value}>{value} Report</option>)}
-        </Input>
-      </div>
-      <section ref={previewRef} aria-label={title} className="mt-6 flex w-full min-w-0 max-w-[60rem] flex-col gap-4">
-        <div className="border-b border-neutral-200 pb-3">
-          <SvgIcon name="logo" className="inline-flex w-28 text-black [&>svg]:h-auto [&>svg]:w-full" />
+      <div className="w-full min-w-0 max-w-[60rem] lg:mx-auto">
+        <div className="flex w-full max-w-[42rem] flex-col gap-3">
+          <DateNavigation key={unit} unit={unit} value={date}
+            onChange={(value) => setSelections((current) => ({ ...current, [unit]: value }))} />
+          <Input
+            as="select"
+            variant="plain"
+            name="reportFrequency"
+            aria-label="Report type"
+            className="cursor-pointer uppercase"
+            hideEmptyOption
+            value={frequency}
+            onChange={(event) => setFrequency(event.target.value)}
+          >
+            {reportFrequencies.map((value) => <option key={value} value={value}>{value} Report</option>)}
+          </Input>
         </div>
-        {frequency === "Daily" ? (
-          date && <DailyReport key={date} date={date} technicians={technicians} />
-        ) : (
-          <>
-            <p className="text-xs font-medium"><strong>Tech Tracker</strong> / {title}</p>
-            <p className="flex min-h-11 items-center gap-2 text-sm font-semibold uppercase">
-              <SvgIcon name="calendar" className="inline-flex size-5 shrink-0 [&>svg]:size-full" />
-              {period}
-            </p>
-            {frequency === "Weekly" && date && (
-              <WeekTable key={date} start={date} technicians={technicians} />
-            )}
-            {frequency === "Monthly" && date && (
-              <MonthTable key={date} start={date} technicians={technicians} />
-            )}
-          </>
-        )}
-        <footer className="mt-12 flex flex-col gap-8 border-t border-neutral-300 pt-4 pb-8 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-          <p className="text-lg font-semibold sm:text-xl">Men produce, boys consume.</p>
-          <p className="text-xs text-neutral-600">Tech Tracker v2 © 2026 Advanced Air &amp; Vacuum</p>
-        </footer>
-      </section>
-      <ShareReportForm key={`${title}-${date}`} previewRef={previewRef} title={title} date={date} period={unit === "day" ? date : period} />
+        <section ref={previewRef} aria-label={title} className="mt-6 flex w-full min-w-0 max-w-[60rem] flex-col gap-4">
+          <div className="border-b border-neutral-200 pb-3">
+            <SvgIcon name="logo" className="inline-flex w-28 text-black [&>svg]:h-auto [&>svg]:w-full" />
+          </div>
+          {frequency === "Daily" ? (
+            date && <DailyReport key={date} date={date} technicians={technicians} />
+          ) : (
+            <>
+              <p className="text-xs font-medium"><strong>Tech Tracker</strong> / {title}</p>
+              <p className="flex min-h-11 items-center gap-2 text-sm font-semibold uppercase">
+                <SvgIcon name="calendar" className="inline-flex size-5 shrink-0 [&>svg]:size-full" />
+                {period}
+              </p>
+              {frequency === "Weekly" && date && (
+                <WeekTable key={date} start={date} technicians={technicians} />
+              )}
+              {frequency === "Monthly" && date && (
+                <MonthTable key={date} start={date} technicians={technicians} />
+              )}
+            </>
+          )}
+          <footer className="mt-12 flex flex-col gap-8 border-t border-neutral-300 pt-4 pb-8 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+            <p className="text-lg font-semibold sm:text-xl">Men produce, boys consume.</p>
+            <p className="text-xs text-neutral-600">Tech Tracker v2 © 2026 Advanced Air &amp; Vacuum</p>
+          </footer>
+        </section>
+        <ShareReportForm key={`${title}-${date}`} previewRef={previewRef} title={title} date={date} period={unit === "day" ? date : period} />
+      </div>
     </>
   );
 }

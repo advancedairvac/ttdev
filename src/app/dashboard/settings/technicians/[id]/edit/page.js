@@ -30,7 +30,7 @@ export default async function EditTechnicianPage({ params }) {
     <div className="pb-8">
       <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage={metadata.title} />
       <h1 className="sr-only">{metadata.title}</h1>
-      <div className="max-w-[700px]">
+      <div className="max-w-[700px] lg:mx-auto">
         <TechnicianForm
           initialValues={technician}
           departments={departments}

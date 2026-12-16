@@ -58,7 +58,7 @@ export default function DashboardHours({ groupsPromise }) {
   const hours = useHours(url, hoursUrl("technician-hours", date && previousPeriod(date, "day")));
 
   return (
-    <div className="flex w-full max-w-[42rem] flex-col gap-3">
+    <div className="flex w-full max-w-[42rem] flex-col gap-3 lg:mx-auto">
       <DateNavigation value={date} onChange={setSelected} />
       <Suspense fallback={<DashboardHoursSkeleton />}>
         <DashboardRoster key={date} date={date} url={url} hours={hours} groupsPromise={groupsPromise} />

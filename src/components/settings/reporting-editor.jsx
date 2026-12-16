@@ -197,7 +197,7 @@ export default function ReportingEditor({ reports, recipients, timezones }) {
       <div className="flex justify-end">
         <Link href="/dashboard/settings/reporting/review" className={buttonClass}>Review Report</Link>
       </div>
-      <div className="grid w-full max-w-[42rem] gap-3">
+      <div className="grid w-full max-w-[42rem] gap-3 lg:mx-auto">
         <section className="border border-neutral-300 bg-white">
           <button type="button" disabled={saving} aria-expanded={open === "new"} aria-controls={open === "new" ? newPanel : undefined}
             onClick={() => toggle("new")} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-base font-bold uppercase focus-visible:outline-2 focus-visible:-outline-offset-2">

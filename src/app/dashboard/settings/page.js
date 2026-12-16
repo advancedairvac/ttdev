@@ -24,7 +24,7 @@ export default async function SettingsPage() {
       <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage="Settings" />
 
       <h1 className="sr-only">My Profile</h1>
-      <div className="w-full max-w-[42rem] space-y-5">
+      <div className="w-full max-w-[42rem] space-y-5 lg:mx-auto">
         <ProfileCard user={user} />
         {user.role === "ADMIN" && (
           <>
