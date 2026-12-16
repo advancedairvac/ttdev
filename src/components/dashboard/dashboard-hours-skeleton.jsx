@@ -22,8 +22,8 @@ export default function DashboardHoursSkeleton({ groups = initialGroups }) {
             <div className={`${placeholder} h-3 w-full max-w-24 justify-self-end`} />
           </div>
         </div>
-        {groups.map(({ id, users }) => (
-          <div key={id} className="mt-7">
+        {groups.map(({ id, users }, index) => (
+          <div key={id} className={index === 0 ? "mt-7" : "mt-12 md:mt-16"}>
             <div className="mb-4 flex h-7 items-center px-4">
               <div className={`${placeholder} h-4 w-36`} />
             </div>

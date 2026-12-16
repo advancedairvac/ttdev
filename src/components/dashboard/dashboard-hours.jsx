@@ -100,8 +100,8 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
           </button>
         </div>
       )}
-      {entries && groups.map(({ id, name, users }) => (
-        <section key={id} aria-labelledby={id + "-heading"} className="mt-7">
+      {entries && groups.map(({ id, name, users }, index) => (
+        <section key={id} aria-labelledby={id + "-heading"} className={index === 0 ? "mt-7" : "mt-12 md:mt-16"}>
           <h2 id={id + "-heading"} className="mb-4 px-4 text-lg font-semibold uppercase">
             {id === "unassigned" || /\b(?:Dept\.?|Department)$/i.test(name) ? name : name + " Dept."}
           </h2>
