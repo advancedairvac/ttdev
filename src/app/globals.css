@@ -135,18 +135,16 @@ input[type="reset"] {
   cursor: pointer;
 }
 
-.diamond-progress-stroke {
-  stroke-dasharray: 28 100;
-  animation: diamond-progress 1.05s ease-out infinite;
-}
-
-@keyframes diamond-progress {
-  0% { stroke-dasharray: 10 100; }
-  85%, 100% { stroke-dasharray: 100 100; }
+.diamond-progress-static {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .diamond-progress-stroke {
-    animation: none;
+  .diamond-progress-animated {
+    display: none;
+  }
+
+  .diamond-progress-static {
+    display: inline;
   }
 }
