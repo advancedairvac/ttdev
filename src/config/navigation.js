@@ -7,3 +7,4 @@ export const navigation = [
   { label: "New Technician", href: "/dashboard/technicians/new", type: "secondary", adminOnly: true },
   { label: "Logout", action: "logout", type: "secondary" },
 ];
+ 
