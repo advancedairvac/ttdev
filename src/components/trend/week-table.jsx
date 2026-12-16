@@ -5,6 +5,7 @@ import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
 
 import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
+import { formatHours } from "@/lib/hours/totals";
 import { groupTechnicians } from "@/lib/group-technicians";
 
 const dayFormat = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
@@ -22,7 +23,7 @@ function getWeekDays(start) {
 function getRowHours(days, technicianId, hoursByDay) {
   const hours = days.map(({ key }) => hoursByDay.get(`${technicianId}:${key}`));
   const total = hours.reduce((sum, value) => sum + Math.round((value ?? 0) * 100), 0) / 100;
-  return { hours, total };
+  return { hours, total: hours.some(Number.isFinite) ? total : null };
 }
 
 export default function WeekTable({ start, technicians }) {
@@ -72,10 +73,10 @@ export default function WeekTable({ start, technicians }) {
                     <th scope="row" className="whitespace-nowrap px-3 py-2 font-medium">{technicianName}</th>
                     {hours.map((value, index) => (
                       <td key={days[index].key} className="whitespace-nowrap px-3 py-2 text-center">
-                        {value == null ? "No Data" : hoursFormat.format(value)}
+                        {formatHours(value, hoursFormat)}
                       </td>
                     ))}
-                    <td className="px-3 py-2 text-center font-bold">{hoursFormat.format(total)}</td>
+                    <td className="px-3 py-2 text-center font-bold">{formatHours(total, hoursFormat)}</td>
                   </tr>
                 );
               })}

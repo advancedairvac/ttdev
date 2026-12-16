@@ -26,7 +26,7 @@ export default function DataTable({ columns, rows, label, emptyMessage = "No rec
             <tr key={row.id} className={`border-b ${compact ? "border-neutral-100" : "border-[#e5e5e5] last:border-b-0"} ${rowClassName}`}>
               {columns.map(({ key, align = "left", render }) => (
                 <td key={key} style={{ textAlign: align }} className={compact ? "px-3 py-2 [overflow-wrap:anywhere]" : "break-words px-4 py-3 text-sm text-[#333]"}>
-                  {render ? render(row) : row[key] ?? "—"}
+                  {(render ? render(row) : row[key]) ?? "—"}
                 </td>
               ))}
             </tr>

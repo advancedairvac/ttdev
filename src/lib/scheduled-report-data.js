@@ -8,7 +8,6 @@ const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "2-dig
 const weekDay = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "numeric", day: "numeric", timeZone: "UTC" });
 const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const hours = (value) => formatHours(value, decimals);
-const trendHours = (value) => value == null ? "No Data" : hours(value);
 const sum = (values) => values.reduce((total, value) => total + Math.round((value ?? 0) * 100), 0) / 100;
 
 export async function loadScheduledReport({ frequency, date, start, end }) {
@@ -46,22 +45,22 @@ export async function loadScheduledReport({ frequency, date, start, end }) {
       const entries = byTechnician.get(member.id) ?? [];
       if (daily) {
         const entry = entries[0];
-        const status = { WORKED: "Worked", CALLED_OUT: "Called Out" }[entry?.workStatus] ?? "No Data";
+        const status = { WORKED: "Worked", CALLED_OUT: "Called Out" }[entry?.workStatus] ?? "—";
         const produced = entry?.hoursProduced;
         const worked = entry?.hoursWorked;
         const diff = produced == null || worked == null ? null : sum([produced, -worked]);
         return [status, member.name, ...[produced, worked, diff, entry?.emergencyHours,
-          entry?.warrantyHours, entry?.overtimeHours].map(hours), entry?.notes?.trim() || "-"];
+          entry?.warrantyHours, entry?.overtimeHours].map(hours), entry?.notes?.trim() || "—"];
       }
       if (weekly) {
         const values = days.map((value) => entries.find((entry) => +entry.date === +value)?.hoursProduced);
-        return [member.name, ...values.map(trendHours), hours(sum(values))];
+        return [member.name, ...values.map(hours), hours(values.some(Number.isFinite) ? sum(values) : null)];
       }
       const values = ["hoursProduced", "hoursWorked"].flatMap((key) => {
         const numbers = entries.map((entry) => entry[key]).filter((value) => value != null);
         return numbers.length ? [sum(numbers), sum(numbers) / numbers.length] : [null, null];
       });
-      return [member.name, ...values.map(trendHours)];
+      return [member.name, ...values.map(hours)];
     });
     return { heading, headers, rows };
   });

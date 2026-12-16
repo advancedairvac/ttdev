@@ -4,6 +4,7 @@ import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
 
 import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
+import { formatHours } from "@/lib/hours/totals";
 import { groupTechnicians } from "@/lib/group-technicians";
 
 const columns = ["CM Produced", "LM Produced", "CM Worked", "CMP - LMP"];
@@ -58,7 +59,7 @@ export default function MonthComparisonTable({ start, technicians }) {
                   <th scope="row" className="whitespace-nowrap px-3 py-2 font-medium">{technicianName}</th>
                   {comparisonValues(current.entries[technicianId], previous.entries[technicianId]).map((value, index) => (
                     <td key={columns[index]} className="whitespace-nowrap px-3 py-2 text-center">
-                      {value == null ? "No Data" : hoursFormat.format(value)}
+                      {formatHours(value, hoursFormat)}
                     </td>
                   ))}
                 </tr>

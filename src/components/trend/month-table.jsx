@@ -5,6 +5,7 @@ import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
 
 import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
+import { formatHours } from "@/lib/hours/totals";
 import { groupTechnicians } from "@/lib/group-technicians";
 
 const columns = ["Produced", "APH", "Worked", "AWH"];
@@ -51,7 +52,7 @@ export default function MonthTable({ start, technicians }) {
                     const value = entries[technicianId]?.[index];
                     return (
                       <td key={column} className="whitespace-nowrap px-3 py-2 text-center">
-                        {value == null ? "No Data" : hoursFormat.format(value)}
+                        {formatHours(value, hoursFormat)}
                       </td>
                     );
                   })}

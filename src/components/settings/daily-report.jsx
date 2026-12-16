@@ -96,7 +96,7 @@ export default function DailyReport({ date, technicians }) {
                 <tbody>
                   {ranked.map(({ id: technicianId, name: technicianName }) => {
                     const entry = entries[technicianId];
-                    const status = entry?.workStatus === "WORKED" ? "Worked" : entry?.workStatus === "CALLED_OUT" ? "Called Out" : "No Data";
+                    const status = entry?.workStatus === "WORKED" ? "Worked" : entry?.workStatus === "CALLED_OUT" ? "Called Out" : "—";
                     const produced = entry?.hoursProduced;
                     const worked = entry?.hoursWorked;
                     const difference = produced == null || worked == null ? null : (Math.round(produced * 100) - Math.round(worked * 100)) / 100;
