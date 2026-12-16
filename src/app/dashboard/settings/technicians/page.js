@@ -19,7 +19,6 @@ const statuses = new Map([
 ]);
 const columns = [
   { key: "name", label: "Name" },
-  { key: "email", label: "Email" },
   { key: "role", label: "Role", render: ({ role }) => role === "ADMIN" ? "Admin" : "Technician" },
   {
     key: "actions",
@@ -53,7 +52,6 @@ export default async function TechniciansPage({ searchParams }) {
     select: {
       id: true,
       name: true,
-      email: true,
       role: true,
       department: { select: { id: true, name: true } },
     },
