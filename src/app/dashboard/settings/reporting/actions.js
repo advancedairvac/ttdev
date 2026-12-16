@@ -24,39 +24,30 @@ export async function saveScheduledReport(values, id = null) {
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(reportingTime)) {
     return { error: "Enter a valid report name, subject and time." };
   }
-  if (!Array.isArray(values.schedules) || !values.schedules.length ||
+  if (!Array.isArray(values.schedules) || values.schedules.length !== 1 ||
       !values.schedules.every((value) => reportFrequencies.includes(value)) ||
       !Array.isArray(values.days) || !values.days.every((value) => reportWeekdays.includes(value))) {
     return { error: "Choose a valid schedule and days." };
   }
-  if (!Array.isArray(values.recipients) || !values.recipients.every((value) => typeof value === "string" && value) ||
-      !Array.isArray(values.customRecipients)) return { error: "Choose valid recipients." };
-
-  const recipientIds = [...new Set(values.recipients)];
+  if (!Array.isArray(values.recipients)) return { error: "Choose valid recipients." };
   const custom = new Map();
-  for (const recipient of values.customRecipients) {
+  for (const recipient of values.recipients) {
     const name = clean(recipient?.name);
     const email = clean(recipient?.email).toLowerCase();
     if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return { error: "Each custom recipient needs a name and valid email." };
+      return { error: "Each recipient needs a name and valid email." };
     }
+    if (custom.has(email)) return { error: "Each email address can only be added once." };
     custom.set(email, { name, email });
   }
-  if (!recipientIds.length && !custom.size) return { error: "Add at least one recipient." };
+  if (!custom.size) return { error: "Add at least one recipient." };
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      if (recipientIds.length) {
-        const count = await tx.user.count({
-          where: { id: { in: recipientIds }, status: "ACTIVE", role: "ADMIN", email: { not: null } },
-        });
-        if (count !== recipientIds.length) return { error: "A selected recipient is no longer active. Refresh the page and try again." };
-      }
       const data = {
         name, subject, reportingTime, timezone,
         schedules: [...new Set(values.schedules)].map((value) => value.toUpperCase()),
         days: [...new Set(values.days)].map((value) => value.toUpperCase()),
-        recipients: { create: recipientIds.map((userId) => ({ userId })) },
         customRecipients: { create: [...custom.values()] },
       };
       if (id === null) {

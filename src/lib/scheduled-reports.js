@@ -9,6 +9,10 @@ export const reportFrequencies = ["Daily", "Weekly", "Monthly"];
 export const reportWeekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function toReportCard(report) {
+  const recipients = new Map();
+  for (const { name, email } of [...report.recipients.map(({ user }) => user), ...report.customRecipients]) {
+    if (email) recipients.set(email.toLowerCase(), { name, email });
+  }
   return {
     id: report.id,
     name: report.name,
@@ -17,7 +21,6 @@ export function toReportCard(report) {
     timezone: resolveReportTimezone(report.timezone),
     schedules: reportFrequencies.filter((value) => report.schedules.includes(value.toUpperCase())),
     days: reportWeekdays.filter((value) => report.days.includes(value.toUpperCase())),
-    recipients: report.recipients.map(({ userId }) => userId),
-    customRecipients: report.customRecipients.map(({ name, email }) => ({ name, email })),
+    recipients: [...recipients.values()],
   };
 }

@@ -7,7 +7,7 @@ import { saveScheduledReport } from "@/app/dashboard/settings/reporting/actions"
 import Input from "@/components/ui/input";
 import { defaultReportTimezone, reportFrequencies as frequencies, reportTimezones, reportWeekdays as weekdays } from "@/lib/scheduled-reports";
 const buttonClass = "inline-flex min-h-11 cursor-pointer items-center justify-center border border-black px-4 text-xs font-semibold uppercase tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2";
-const emptyReport = { name: "", subject: "", time: "", timezone: defaultReportTimezone, schedules: ["Daily"], days: [], recipients: [], customRecipients: [] };
+const emptyReport = { name: "", subject: "", time: "", timezone: defaultReportTimezone, schedules: ["Daily"], days: [], recipients: [] };
 
 function ExpandIcon({ open }) {
   return (
@@ -27,37 +27,17 @@ function Checkbox({ children, ...props }) {
   );
 }
 
-function ReportForm({ report = emptyReport, recipients, saving, onSave, onCancel }) {
+function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
   const formId = useId();
-  const [selected, setSelected] = useState(() => report.recipients.filter((id) => recipients.some((recipient) => recipient.id === id)));
   const [error, setError] = useState("");
-  const [customRecipients, setCustomRecipients] = useState(report.customRecipients);
-  const [customName, setCustomName] = useState("");
-  const [customEmail, setCustomEmail] = useState("");
-  const [customError, setCustomError] = useState("");
-  const customFields = useRef(null);
+  const [recipients, setRecipients] = useState(() =>
+    (report.recipients.length ? report.recipients : [{ name: "", email: "" }])
+      .map((recipient, key) => ({ ...recipient, key })),
+  );
+  const nextKey = useRef(recipients.length);
 
-  function setRecipient(id, enabled) {
-    setSelected((current) => enabled ? [...current, id] : current.filter((value) => value !== id));
-    setError("");
-  }
-
-  function addCustomRecipient() {
-    const name = customName.trim();
-    const email = customEmail.trim().toLowerCase();
-    const emailInput = customFields.current?.querySelector('input[type="email"]');
-    if (!name || !email || !emailInput?.validity.valid) {
-      setCustomError("Enter a name and valid email address.");
-      return;
-    }
-    if (customRecipients.some((recipient) => recipient.email === email)) {
-      setCustomError("This email has already been added.");
-      return;
-    }
-    setCustomRecipients((current) => [...current, { name, email }]);
-    setCustomName("");
-    setCustomEmail("");
-    setCustomError("");
+  function updateRecipient(key, field, value) {
+    setRecipients((current) => current.map((row) => row.key === key ? { ...row, [field]: value } : row));
     setError("");
   }
 
@@ -67,23 +47,20 @@ function ReportForm({ report = emptyReport, recipients, saving, onSave, onCancel
     const fields = new FormData(event.currentTarget);
     const name = fields.get("name").trim();
     const subject = fields.get("subject").trim();
-    const schedules = fields.getAll("schedule");
-    if (customName.trim() || customEmail.trim()) {
-      setCustomError("Click Add to include this recipient before saving.");
-      return;
-    }
-    if (!name || !subject || !schedules.length || (!selected.length && !customRecipients.length)) {
+    const schedule = fields.get("schedule");
+    const recipientList = recipients.map(({ name, email }) => ({ name: name.trim(), email: email.trim().toLowerCase() }))
+      .filter(({ name, email }) => name || email);
+    if (!name || !subject || !schedule || !recipientList.length) {
       setError("Enter a report name and subject, choose a schedule, and add at least one recipient.");
       return;
     }
     setError("");
     const result = await onSave({
-      name, subject, schedules,
+      name, subject, schedules: [schedule],
       time: fields.get("time"),
       timezone: fields.get("timezone"),
       days: fields.getAll("day"),
-      recipients: selected,
-      customRecipients,
+      recipients: recipientList,
     });
     if (result.error) setError(result.error);
   }
@@ -96,10 +73,11 @@ function ReportForm({ report = emptyReport, recipients, saving, onSave, onCancel
       </div>
       <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
         <legend className="pr-2 text-xs font-semibold uppercase">Schedule</legend>
-        <div className="flex flex-wrap items-center gap-x-5">
-          {frequencies.map((frequency) => (
-            <Checkbox key={frequency} name="schedule" value={frequency} defaultChecked={report.schedules.includes(frequency)}>{frequency}</Checkbox>
-          ))}
+        <div className="grid gap-2">
+          <Input id={`${formId}-schedule`} as="select" variant="plain" name="schedule"
+            aria-label="Schedule" defaultValue={report.schedules[0] ?? "Daily"} hideEmptyOption required>
+            {frequencies.map((frequency) => <option key={frequency} value={frequency}>{frequency}</option>)}
+          </Input>
           <p className="text-xs text-neutral-600">Weekly on Fridays · Monthly at the end of the month</p>
         </div>
       </fieldset>
@@ -121,41 +99,26 @@ function ReportForm({ report = emptyReport, recipients, saving, onSave, onCancel
       </fieldset>
       <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
         <legend className="pr-2 text-xs font-semibold uppercase">Recipients</legend>
-        <div className="grid grid-cols-2 gap-x-3">
-          {recipients.map(({ id, name }) => (
-            <Checkbox key={id} checked={selected.includes(id)} onChange={(event) => setRecipient(id, event.target.checked)}>
-              {name}
-            </Checkbox>
+        <div className="grid gap-2">
+          {recipients.map(({ key, name, email }, index) => (
+            <div key={key} className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]">
+              <Input variant="plain" aria-label={`Recipient ${index + 1} name`} placeholder="Name"
+                value={name} maxLength={100} onChange={(event) => updateRecipient(key, "name", event.target.value)} />
+              <Input variant="plain" aria-label={`Recipient ${index + 1} email`} placeholder="email@company.com"
+                type="email" value={email} maxLength={254} onChange={(event) => updateRecipient(key, "email", event.target.value)} />
+              <button type="button" aria-label={`Remove recipient ${index + 1}`} className={buttonClass}
+                onClick={() => setRecipients((current) => current.filter((row) => row.key !== key))}>
+                Remove
+              </button>
+            </div>
           ))}
+          <button type="button" className={buttonClass} onClick={() => {
+            const key = nextKey.current++;
+            setRecipients((current) => [...current, { key, name: "", email: "" }]);
+          }}>
+            Add Recipient
+          </button>
         </div>
-      </fieldset>
-      <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
-        <legend className="pr-2 text-xs font-semibold uppercase">Custom Recipients</legend>
-        <div ref={customFields} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]" onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.target.tagName !== "INPUT") return;
-          event.preventDefault();
-          addCustomRecipient();
-        }}>
-          <Input id={`${formId}-custom-name`} label="Name" value={customName} maxLength={100}
-            onChange={(event) => { setCustomName(event.target.value); setCustomError(""); }} />
-          <Input id={`${formId}-custom-email`} label="Email" type="email" value={customEmail} maxLength={254}
-            onChange={(event) => { setCustomEmail(event.target.value); setCustomError(""); }} />
-          <button type="button" className={buttonClass} onClick={addCustomRecipient}>Add</button>
-        </div>
-        {customError && <p role="alert" className="mt-2 text-sm text-red-700">{customError}</p>}
-        {customRecipients.length > 0 && (
-          <ul className="mt-2 divide-y divide-neutral-200 text-sm">
-            {customRecipients.map(({ name, email }) => (
-              <li key={email} className="flex items-center justify-between gap-3 py-2">
-                <span className="min-w-0 break-words">{name} <span className="text-xs text-neutral-600">{email}</span></span>
-                <button type="button" aria-label={`Remove ${name}`} className="cursor-pointer text-xs underline"
-                  onClick={() => setCustomRecipients((current) => current.filter((recipient) => recipient.email !== email))}>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </fieldset>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-3">
@@ -166,7 +129,7 @@ function ReportForm({ report = emptyReport, recipients, saving, onSave, onCancel
   );
 }
 
-export default function ReportingEditor({ reports, recipients }) {
+export default function ReportingEditor({ reports }) {
   const [open, setOpen] = useState(null);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -205,7 +168,7 @@ export default function ReportingEditor({ reports, recipients }) {
             New Report
             <ExpandIcon open={open === "new"} />
           </button>
-          {open === "new" && <div id={newPanel}><ReportForm recipients={recipients} saving={saving} onSave={(values) => save(values)} onCancel={() => setOpen(null)} /></div>}
+          {open === "new" && <div id={newPanel}><ReportForm saving={saving} onSave={(values) => save(values)} onCancel={() => setOpen(null)} /></div>}
         </section>
         <p role="status" className="text-sm text-neutral-600 empty:hidden">{message}</p>
         {reports.map((report) => (
@@ -223,7 +186,7 @@ export default function ReportingEditor({ reports, recipients }) {
             </h2>
             {open === report.id && (
               <div id={report.id}>
-                <ReportForm report={report} recipients={recipients} saving={saving} onSave={(values) => save(values, report.id)} onCancel={() => setOpen(null)} />
+                <ReportForm report={report} saving={saving} onSave={(values) => save(values, report.id)} onCancel={() => setOpen(null)} />
               </div>
             )}
           </section>

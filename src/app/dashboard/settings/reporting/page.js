@@ -14,22 +14,21 @@ export default async function Page() {
   if (!user) redirect("/login");
   if (user.role !== "ADMIN") redirect("/dashboard/settings");
 
-  const [recipients, reports] = await Promise.all([
-    prisma.user.findMany({
-      where: { status: "ACTIVE", role: "ADMIN", email: { not: null } },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      select: { id: true, name: true },
-    }),
-    prisma.scheduledReport.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      include: { recipients: true, customRecipients: true },
-    }),
-  ]);
+  const reports = await prisma.scheduledReport.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    include: {
+      customRecipients: true,
+      recipients: {
+        where: { user: { status: "ACTIVE", role: "ADMIN", email: { not: null } } },
+        select: { user: { select: { name: true, email: true } } },
+      },
+    },
+  });
 
   return (
     <>
       <SettingsSubpage title={metadata.title} />
-      <ReportingEditor reports={reports.map(toReportCard)} recipients={recipients} />
+      <ReportingEditor reports={reports.map(toReportCard)} />
       <PageTagline>Make haste slowly.</PageTagline>
     </>
   );
