@@ -5,9 +5,9 @@ import { useId, useRef, useState } from "react";
 
 import { saveScheduledReport } from "@/app/dashboard/settings/reporting/actions";
 import Input from "@/components/ui/input";
-import { reportFrequencies as frequencies, reportWeekdays as weekdays } from "@/lib/scheduled-reports";
+import { defaultReportTimezone, reportFrequencies as frequencies, reportTimezones, reportWeekdays as weekdays } from "@/lib/scheduled-reports";
 const buttonClass = "inline-flex min-h-11 cursor-pointer items-center justify-center border border-black px-4 text-xs font-semibold uppercase tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2";
-const emptyReport = { name: "", subject: "", time: "", timezone: "UTC", schedules: ["Daily"], days: [], recipients: [], customRecipients: [] };
+const emptyReport = { name: "", subject: "", time: "", timezone: defaultReportTimezone, schedules: ["Daily"], days: [], recipients: [], customRecipients: [] };
 
 function ExpandIcon({ open }) {
   return (
@@ -27,7 +27,7 @@ function Checkbox({ children, ...props }) {
   );
 }
 
-function ReportForm({ report = emptyReport, recipients, timezones, saving, onSave, onCancel }) {
+function ReportForm({ report = emptyReport, recipients, saving, onSave, onCancel }) {
   const formId = useId();
   const [selected, setSelected] = useState(() => report.recipients.filter((id) => recipients.some((recipient) => recipient.id === id)));
   const [error, setError] = useState("");
@@ -106,8 +106,9 @@ function ReportForm({ report = emptyReport, recipients, timezones, saving, onSav
       <div className="grid gap-3 sm:grid-cols-2">
         <Input id={`${formId}-time`} name="time" label="Reporting Time" type="time" floatLabel defaultValue={report.time}
           className="cursor-pointer" onClick={({ currentTarget }) => currentTarget.showPicker?.()} required showRequiredIndicator={false} />
-        <Input id={`${formId}-timezone`} as="select" name="timezone" label="Timezone" floatLabel hideEmptyOption defaultValue={report.timezone} required showRequiredIndicator={false}>
-          {timezones.map((timezone) => <option key={timezone} value={timezone}>{timezone.replaceAll("_", " ")}</option>)}
+        <Input id={`${formId}-timezone`} as="select" name="timezone" label="Timezone" floatLabel hideEmptyOption
+          required showRequiredIndicator={false} defaultValue={report.timezone}>
+          {reportTimezones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
         </Input>
       </div>
       <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
@@ -165,7 +166,7 @@ function ReportForm({ report = emptyReport, recipients, timezones, saving, onSav
   );
 }
 
-export default function ReportingEditor({ reports, recipients, timezones }) {
+export default function ReportingEditor({ reports, recipients }) {
   const [open, setOpen] = useState(null);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -204,7 +205,7 @@ export default function ReportingEditor({ reports, recipients, timezones }) {
             New Report
             <ExpandIcon open={open === "new"} />
           </button>
-          {open === "new" && <div id={newPanel}><ReportForm recipients={recipients} timezones={timezones} saving={saving} onSave={(values) => save(values)} onCancel={() => setOpen(null)} /></div>}
+          {open === "new" && <div id={newPanel}><ReportForm recipients={recipients} saving={saving} onSave={(values) => save(values)} onCancel={() => setOpen(null)} /></div>}
         </section>
         <p role="status" className="text-sm text-neutral-600 empty:hidden">{message}</p>
         {reports.map((report) => (
@@ -222,7 +223,7 @@ export default function ReportingEditor({ reports, recipients, timezones }) {
             </h2>
             {open === report.id && (
               <div id={report.id}>
-                <ReportForm report={report} recipients={recipients} timezones={timezones} saving={saving} onSave={(values) => save(values, report.id)} onCancel={() => setOpen(null)} />
+                <ReportForm report={report} recipients={recipients} saving={saving} onSave={(values) => save(values, report.id)} onCancel={() => setOpen(null)} />
               </div>
             )}
           </section>

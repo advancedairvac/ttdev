@@ -4,11 +4,10 @@ import { revalidatePath } from "next/cache";
 
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { reportFrequencies, reportWeekdays } from "@/lib/scheduled-reports";
+import { reportFrequencies, reportTimezones, reportWeekdays } from "@/lib/scheduled-reports";
 import { recordServerError } from "@/lib/server-diagnostics";
 
 const path = "/dashboard/settings/reporting";
-const timezones = new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]);
 const clean = (value) => typeof value === "string" ? value.trim() : "";
 
 export async function saveScheduledReport(values, id = null) {
@@ -20,9 +19,10 @@ export async function saveScheduledReport(values, id = null) {
   const subject = clean(values.subject);
   const reportingTime = clean(values.time);
   const timezone = clean(values.timezone);
+  if (!reportTimezones.includes(timezone)) return { error: "Choose a timezone from the America list." };
   if (!name || name.length > 100 || !subject || subject.length > 200 ||
-      !/^([01]\d|2[0-3]):[0-5]\d$/.test(reportingTime) || !timezones.has(timezone)) {
-    return { error: "Enter a valid report name, subject, time and timezone." };
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(reportingTime)) {
+    return { error: "Enter a valid report name, subject and time." };
   }
   if (!Array.isArray(values.schedules) || !values.schedules.length ||
       !values.schedules.every((value) => reportFrequencies.includes(value)) ||

@@ -1,9 +1,11 @@
+import { resolveReportTimezone } from "./scheduled-reports.js";
+
 const minute = 60_000;
 export const day = 86_400_000;
 
 export function dueReportRuns(report, now) {
   const formatter = new Intl.DateTimeFormat("en-GB", {
-    timeZone: report.timezone, year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: resolveReportTimezone(report.timezone), year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short",
   });
   const runs = new Map();

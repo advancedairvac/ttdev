@@ -29,7 +29,7 @@ export default async function Page() {
   return (
     <>
       <SettingsSubpage title={metadata.title} />
-      <ReportingEditor reports={reports.map(toReportCard)} recipients={recipients} timezones={["UTC", ...Intl.supportedValuesOf("timeZone")]} />
+      <ReportingEditor reports={reports.map(toReportCard)} recipients={recipients} />
       <PageTagline>Make haste slowly.</PageTagline>
     </>
   );
