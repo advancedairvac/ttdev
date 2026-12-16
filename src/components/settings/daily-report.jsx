@@ -2,8 +2,8 @@
 
 import EfficiencyRing from "@/components/dashboard/efficiency-ring";
 import SvgIcon from "@/components/icons/svg-icons";
-import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
-import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
+import { hoursUrl } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
 import { groupTechnicians } from "@/lib/group-technicians";
 import { formatHours, getEfficiency, hourRows } from "@/lib/hours/totals";
@@ -30,10 +30,7 @@ function summarize(technicians, entries) {
 }
 
 export default function DailyReport({ date, technicians }) {
-  const { entries, failed: error, retry } = useHours(
-    hoursUrl("technician-hours", date),
-    hoursUrl("technician-hours", date && previousPeriod(date, "day")),
-  );
+  const { entries, failed: error, retry } = useHours(hoursUrl("technician-hours", date));
   const groups = groupTechnicians(technicians);
 
   const { totals, top, callouts, missing } = entries ? summarize(technicians, entries) : {};
@@ -61,7 +58,7 @@ export default function DailyReport({ date, technicians }) {
     </div>
     </>
   );
-  if (!entries) return <>{header}<TrendTableSkeleton columns={headers.length} groups={groups} /></>;
+  if (!entries) return <>{header}<PageLoadingDiamond label="Loading report data" /></>;
 
   const metrics = [
     ...labels.map((label, index) => [label, hours(totals[index])]),

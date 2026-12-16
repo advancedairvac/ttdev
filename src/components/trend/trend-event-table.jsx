@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 
 import { useHours } from "@/lib/hours/use-hours";
 import { groupTechnicians } from "@/lib/group-technicians";
@@ -24,7 +24,7 @@ export default function TrendEventTable({ query, label, callouts, technicians })
       </div>
     );
   }
-  if (!entries) return <TrendTableSkeleton columns={2} groups={groupTechnicians(technicians)} summary />;
+  if (!entries) return <PageLoadingDiamond label="Loading report data" />;
 
   const byTechnician = new Map();
   for (const entry of entries) {

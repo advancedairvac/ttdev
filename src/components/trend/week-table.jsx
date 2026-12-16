@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 
-import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
+import { hoursUrl } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
 import { formatHours } from "@/lib/hours/totals";
 import { groupTechnicians } from "@/lib/group-technicians";
@@ -27,10 +27,7 @@ function getRowHours(days, technicianId, hoursByDay) {
 }
 
 export default function WeekTable({ start, technicians }) {
-  const { entries, failed, retry } = useHours(
-    hoursUrl("weekly-hours", start),
-    hoursUrl("weekly-hours", start && previousPeriod(start, "week")),
-  );
+  const { entries, failed, retry } = useHours(hoursUrl("weekly-hours", start));
 
   if (failed) {
     return (
@@ -40,7 +37,7 @@ export default function WeekTable({ start, technicians }) {
       </div>
     );
   }
-  if (!entries) return <TrendTableSkeleton columns={7} groups={groupTechnicians(technicians)} />;
+  if (!entries) return <PageLoadingDiamond label="Loading report data" />;
   if (!technicians.length) return <p className="mt-4 text-sm text-neutral-600">No active technicians.</p>;
 
   const days = getWeekDays(start);

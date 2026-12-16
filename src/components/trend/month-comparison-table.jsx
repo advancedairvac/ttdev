@@ -1,6 +1,6 @@
 "use client";
 
-import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 
 import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
@@ -34,7 +34,7 @@ export default function MonthComparisonTable({ start, technicians }) {
       </div>
     );
   }
-  if (!current.entries || !previous.entries) return <TrendTableSkeleton columns={columns.length + 1} groups={groupTechnicians(technicians)} />;
+  if (!current.entries || !previous.entries) return <PageLoadingDiamond label="Loading report data" />;
   if (!technicians.length) return <p className="mt-4 text-sm text-neutral-600">No active technicians.</p>;
 
   return groupTechnicians(technicians).map(({ id, name, technicians: members }) => {

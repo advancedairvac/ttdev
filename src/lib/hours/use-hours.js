@@ -7,7 +7,7 @@ import { hoursRevision, loadHours, readHours, subscribeToHours } from "@/lib/hou
 const empty = () => null;
 const zero = () => 0;
 
-export function useHours(url, prefetchUrl) {
+export function useHours(url) {
   const entries = useSyncExternalStore(subscribeToHours, () => readHours(url), empty);
   const revision = useSyncExternalStore(subscribeToHours, hoursRevision, zero);
   const [attempt, setAttempt] = useState(0);
@@ -16,19 +16,13 @@ export function useHours(url, prefetchUrl) {
   useEffect(() => {
     if (!url) return;
     let active = true;
-    let timer;
-    loadHours(url).then(() => {
-      if (active && prefetchUrl) {
-        timer = setTimeout(() => loadHours(prefetchUrl).catch(() => {}), 200);
-      }
-    }).catch(() => {
+    loadHours(url).catch(() => {
       if (active) setFailure({ url, revision, attempt });
     });
     return () => {
       active = false;
-      clearTimeout(timer);
     };
-  }, [url, prefetchUrl, revision, attempt]);
+  }, [url, revision, attempt]);
 
   return {
     entries,

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 
-import { hoursUrl, previousPeriod } from "@/lib/hours/client-cache";
+import { hoursUrl } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
 import { formatHours } from "@/lib/hours/totals";
 import { groupTechnicians } from "@/lib/group-technicians";
@@ -12,10 +12,7 @@ const columns = ["Produced", "APH", "Worked", "AWH"];
 const hoursFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function MonthTable({ start, technicians }) {
-  const { entries, failed, retry } = useHours(
-    hoursUrl("monthly-hours", start),
-    hoursUrl("monthly-hours", start && previousPeriod(start, "month")),
-  );
+  const { entries, failed, retry } = useHours(hoursUrl("monthly-hours", start));
 
   if (failed) {
     return (
@@ -25,7 +22,7 @@ export default function MonthTable({ start, technicians }) {
       </div>
     );
   }
-  if (!entries) return <TrendTableSkeleton columns={columns.length + 1} groups={groupTechnicians(technicians)} />;
+  if (!entries) return <PageLoadingDiamond label="Loading report data" />;
   if (!technicians.length) return <p className="mt-4 text-sm text-neutral-600">No active technicians.</p>;
 
   return groupTechnicians(technicians).map(({ id, name, technicians: members }) => {

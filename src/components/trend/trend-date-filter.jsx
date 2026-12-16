@@ -12,7 +12,7 @@ import WeekTable from "@/components/trend/week-table";
 import MonthTable from "@/components/trend/month-table";
 import MonthComparisonTable from "@/components/trend/month-comparison-table";
 import TrendEventTable from "@/components/trend/trend-event-table";
-import TrendTableSkeleton from "@/components/trend/trend-table-skeleton";
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 
 const reportOptions = [
   ["week", "Week"],
@@ -252,7 +252,7 @@ export default function TrendDateFilter({ techniciansPromise }) {
           setCalendarOpen(period === "custom");
         }} />
       )}
-      <Suspense fallback={<TrendTableSkeleton columns={report === "week" ? 7 : monthly ? 5 : 2} groups={[]} summary={hasReportFilters} />}>
+      <Suspense fallback={<PageLoadingDiamond label="Loading report data" />}>
         <TrendResults techniciansPromise={techniciansPromise} report={report} start={start}
           hasReportFilters={hasReportFilters} department={department} setDepartment={setDepartment}
           technician={technician} setTechnician={setTechnician} eventQuery={eventQuery} />

@@ -2,11 +2,11 @@
 
 import { Suspense, use, useState } from "react";
 
-import DashboardHoursSkeleton from "@/components/dashboard/dashboard-hours-skeleton";
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 import TechnicianCard from "@/components/dashboard/technician-card";
 import TotalsAccordion from "@/components/dashboard/totals-accordion";
 import DateNavigation, { useToday } from "@/components/ui/date-navigation";
-import { hoursUrl, invalidateHours, previousPeriod } from "@/lib/hours/client-cache";
+import { hoursUrl, invalidateHours } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
 import { getEfficiency, hourRows } from "@/lib/hours/totals";
 
@@ -55,12 +55,12 @@ export default function DashboardHours({ groupsPromise }) {
   const [selected, setSelected] = useState("");
   const date = selected && selected <= today ? selected : today;
   const url = hoursUrl("technician-hours", date);
-  const hours = useHours(url, hoursUrl("technician-hours", date && previousPeriod(date, "day")));
+  const hours = useHours(url);
 
   return (
     <div className="flex w-full max-w-[42rem] flex-col gap-3 lg:mx-auto">
       <DateNavigation value={date} onChange={setSelected} />
-      <Suspense fallback={<DashboardHoursSkeleton />}>
+      <Suspense fallback={<PageLoadingDiamond label="Loading dashboard hours" />}>
         <DashboardRoster key={date} date={date} url={url} hours={hours} groupsPromise={groupsPromise} />
       </Suspense>
     </div>
@@ -83,7 +83,7 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
     invalidateHours(url, technicianId, result.entry);
   }
 
-  if (!entries && !failed) return <DashboardHoursSkeleton groups={groups} />;
+  if (!entries && !failed) return <PageLoadingDiamond label="Loading dashboard hours" />;
 
   return (
     <>
