@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/navigation-link";
 import SvgIcon from "@/components/icons/svg-icons";
 
 export default function AppHeader({

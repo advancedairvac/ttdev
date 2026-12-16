@@ -1,3 +1,4 @@
+import LoadingOverlay from "@/components/ui/loading-overlay";
 import { useId, useRef, useState } from "react";
 
 import EfficiencyRing from "@/components/dashboard/efficiency-ring";
@@ -31,6 +32,7 @@ export default function TechnicianCard({ technician, entry: savedEntry, accordio
   const [draft, setDraft] = useState(null);
   const [workStatus, setWorkStatus] = useState(entry.workStatus ?? "NO_DATA_RECEIVED");
   const statusManuallySelected = useRef(false);
+  const accordionRef = useRef(null);
   const { name, title } = technician;
   const hoursProduced = entry.hoursProduced ?? 0;
   const hoursWorked = entry.hoursWorked ?? 0;
@@ -61,6 +63,11 @@ export default function TechnicianCard({ technician, entry: savedEntry, accordio
     try {
       await onSave(technician.id, fields);
       setDraft(null);
+      const accordion = accordionRef.current;
+      if (accordion?.open) {
+        if (accordion.contains(document.activeElement)) accordion.querySelector("summary")?.focus();
+        accordion.open = false;
+      }
     } catch (error) {
       setSaveError(error.message || "Unable to save technician hours. Try again.");
     } finally {
@@ -69,7 +76,7 @@ export default function TechnicianCard({ technician, entry: savedEntry, accordio
   }
 
   return (
-    <details name={accordionGroup} className="group w-full border border-neutral-300 bg-white text-neutral-950">
+    <details ref={accordionRef} name={accordionGroup} className="group w-full border border-neutral-300 bg-white text-neutral-950">
       <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex flex-wrap items-baseline gap-x-5">
@@ -139,7 +146,7 @@ export default function TechnicianCard({ technician, entry: savedEntry, accordio
             disabled={!canSubmit}
             className="mt-1 h-12 w-full cursor-pointer border border-black bg-black px-4 text-sm font-semibold uppercase tracking-wide text-white disabled:cursor-not-allowed disabled:opacity-50 sm:text-base lg:col-span-full"
           >
-            {saving ? "Saving…" : savedEntry && canSubmit ? "Update" : "Save"}
+            {saving && <LoadingOverlay label="Saving technician hours" />}{saving ? "Saving…" : savedEntry && canSubmit ? "Update" : "Save"}
           </button>
         </fieldset>
         <p role="status" className="mt-10 break-words px-1 text-xs font-medium leading-snug text-neutral-600 empty:hidden">

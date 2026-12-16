@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingOverlay from "@/components/ui/loading-overlay";
 import { useActionState } from "react";
 
 export default function DepartmentActionForm({ action, children, label, destructive = false }) {
@@ -16,7 +17,7 @@ export default function DepartmentActionForm({ action, children, label, destruct
           type="submit"
           className={`min-h-11 shrink-0 border px-4 text-xs font-semibold uppercase text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black disabled:opacity-60 ${buttonClass}`}
         >
-          {pending ? "Working…" : label}
+          {pending && <LoadingOverlay label="Saving department" />}{pending ? "Working…" : label}
         </button>
       </fieldset>
       {result.error && <p role="alert" className="text-sm text-red-700">{result.error}</p>}

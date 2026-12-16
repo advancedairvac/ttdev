@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingOverlay from "@/components/ui/loading-overlay";
 import { useId, useState } from "react";
 
 import Input from "@/components/ui/input";
@@ -65,7 +66,7 @@ export default function ShareReportForm({ previewRef, title, date, period }) {
         <Input id={`${id}-email`} name="email" type="email" label="Recipient Email" required showRequiredIndicator={false} maxLength={254} />
         <Input key={`${title}-${date}`} id={`${id}-subject`} name="subject" label="Subject" defaultValue={date ? title + " - " + date : title} maxLength={200} />
         <button type="submit" disabled={!date || sending} className="min-h-11 w-fit cursor-pointer bg-black px-4 text-xs font-semibold uppercase text-white disabled:opacity-50">
-          {sending ? "Sending…" : "Send"}
+          {sending && <LoadingOverlay label="Sending report" />}{sending ? "Sending…" : "Send"}
         </button>
         <p role={failed ? "alert" : "status"} className={`text-xs empty:hidden ${failed ? "text-red-700" : "text-neutral-600"}`}>{message}</p>
       </form>

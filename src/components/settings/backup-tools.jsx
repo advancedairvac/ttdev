@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingOverlay from "@/components/ui/loading-overlay";
 import { useState } from "react";
 
 import { maxBackupBytes } from "@/lib/backup-format";
@@ -12,6 +13,29 @@ export default function BackupTools() {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+
+  async function downloadBackup() {
+    if (downloading) return;
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      const response = await fetch(endpoint);
+      if (!response.ok) throw new Error("Unable to download backup");
+      const filename = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1];
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename ?? "tech-tracker-backup.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setDownloadError("Unable to download the backup. Try again.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   async function loadPreview(event) {
     event.preventDefault();
@@ -42,7 +66,11 @@ export default function BackupTools() {
         <p className="text-sm text-neutral-600">
           Export departments, users, daily hours, notes, reporting schedules, and recipients as a JSON file.
         </p>
-        <a href={endpoint} download className={primary}>Download JSON</a>
+        <button type="button" disabled={downloading} onClick={downloadBackup} className={primary}>
+          {downloading && <LoadingOverlay label="Preparing backup" />}
+          {downloading ? "Preparing backup…" : "Download JSON"}
+        </button>
+        {downloadError && <p role="alert" className="text-sm text-red-700">{downloadError}</p>}
       </section>
 
       <section className="space-y-4 border border-neutral-300 p-4 sm:p-5">
@@ -59,7 +87,7 @@ export default function BackupTools() {
               }} />
           </label>
           <button type="submit" disabled={!file || busy} className={primary}>
-            {busy ? "Checking backup…" : "Preview Restore"}
+            {busy && <LoadingOverlay label="Checking backup" />}{busy ? "Checking backup…" : "Preview Restore"}
           </button>
         </form>
 

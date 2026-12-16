@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingOverlay from "@/components/ui/loading-overlay";
 import { useActionState, useState } from "react";
 
 import Input from "@/components/ui/input";
@@ -109,7 +110,7 @@ export default function TechnicianForm({
             type="submit"
             className="flex h-[48px] w-full items-center justify-center rounded-none border border-[#111111] bg-[#111111] px-4 text-xs font-semibold uppercase tracking-[0.03em] text-white transition-colors hover:bg-[#333333] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-60 lg:text-sm"
           >
-            {pending ? pendingLabel : submitLabel}
+            {pending && <LoadingOverlay label="Saving technician" />}{pending ? pendingLabel : submitLabel}
           </button>
         </fieldset>
       </form>

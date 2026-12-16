@@ -1,10 +1,12 @@
+import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
+
 const placeholder = "rounded-sm bg-neutral-200";
 const initialGroups = [{ id: "loading", users: [{ id: 1 }, { id: 2 }, { id: 3 }] }];
 
 export default function DashboardHoursSkeleton({ groups = initialGroups }) {
   return (
-    <div role="status">
-      <span className="sr-only">Loading dashboard hours.</span>
+    <div>
+      <PageLoadingDiamond label="Loading dashboard hours" />
       <div aria-hidden="true" className="motion-safe:animate-pulse">
         <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-y-4 border border-neutral-300 bg-white px-4 py-3 text-neutral-950">
           <div className="flex flex-col gap-0.5">

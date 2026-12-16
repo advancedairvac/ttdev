@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import LoadingOverlay from "@/components/ui/loading-overlay";
+import Link from "@/components/ui/navigation-link";
 import { useActionState } from "react";
 
 import { updateProfile } from "@/app/dashboard/settings/profile/edit/actions";
@@ -25,7 +26,7 @@ export default function ProfileForm({ initialValues }) {
         {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
         <div className="flex flex-wrap gap-3">
           <button type="submit" className="cursor-pointer bg-black px-5 py-3 text-xs font-bold uppercase text-white disabled:opacity-50">
-            {pending ? "Saving…" : "Save changes"}
+            {pending && <LoadingOverlay label="Saving profile" />}{pending ? "Saving…" : "Save changes"}
           </button>
           <Link href="/dashboard/settings" className="border border-black px-5 py-3 text-xs font-bold uppercase">Cancel</Link>
           <button type="button" disabled className="cursor-not-allowed border border-neutral-300 px-5 py-3 text-xs font-bold uppercase text-neutral-600">

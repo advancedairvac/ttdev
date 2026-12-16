@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import LoadingOverlay from "@/components/ui/loading-overlay";
+import Link from "@/components/ui/navigation-link";
 import { useId, useRef, useState } from "react";
 
 import { saveScheduledReport } from "@/app/dashboard/settings/reporting/actions";
@@ -122,7 +123,7 @@ function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
       </fieldset>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={saving} className={`${buttonClass} bg-black text-white disabled:opacity-50`}>{saving ? "Saving…" : "Save"}</button>
+        <button type="submit" disabled={saving} className={`${buttonClass} bg-black text-white disabled:opacity-50`}>{saving && <LoadingOverlay label="Saving report" />}{saving ? "Saving…" : "Save"}</button>
         <button type="button" disabled={saving} className={buttonClass} onClick={onCancel}>Cancel</button>
       </div>
     </form>
