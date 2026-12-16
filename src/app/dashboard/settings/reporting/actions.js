@@ -48,7 +48,7 @@ export async function saveScheduledReport(values, id = null) {
     const result = await prisma.$transaction(async (tx) => {
       if (recipientIds.length) {
         const count = await tx.user.count({
-          where: { id: { in: recipientIds }, status: "ACTIVE", role: { in: ["ADMIN", "TECHNICIAN"] } },
+          where: { id: { in: recipientIds }, status: "ACTIVE", role: "ADMIN", email: { not: null } },
         });
         if (count !== recipientIds.length) return { error: "A selected recipient is no longer active. Refresh the page and try again." };
       }

@@ -12,7 +12,7 @@ export const metadata = { title: "Dashboard" };
 
 const seededTechnicians = technicianDepartments.flatMap(({ technicians }) => technicians);
 const departmentOrder = new Map(technicianDepartments.map(({ id }, index) => [id, index]));
-const technicianOrder = new Map(seededTechnicians.map(({ username }, index) => [username, index]));
+const technicianOrder = new Map(seededTechnicians.map(({ name }, index) => [name.toLowerCase(), index]));
 
 async function loadGroups() {
   const [departments, unassigned] = await Promise.all([
@@ -24,14 +24,14 @@ async function loadGroups() {
         users: {
           where: { role: "TECHNICIAN", status: "ACTIVE" },
           orderBy: { name: "asc" },
-          select: { id: true, name: true, username: true, title: true },
+          select: { id: true, name: true, title: true },
         },
       },
     }),
     prisma.user.findMany({
       where: { role: "TECHNICIAN", status: "ACTIVE", departmentId: null },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, username: true, title: true },
+      select: { id: true, name: true, title: true },
     }),
   ]);
   const groups = departments.filter(({ users }) => users.length).sort((first, second) =>
@@ -41,8 +41,8 @@ async function loadGroups() {
   return groups.map(({ users, ...department }) => ({
     ...department,
     users: users.toSorted((first, second) =>
-      (technicianOrder.get(first.username) ?? technicianOrder.size) -
-      (technicianOrder.get(second.username) ?? technicianOrder.size),
+      (technicianOrder.get(first.name.toLowerCase()) ?? technicianOrder.size) -
+      (technicianOrder.get(second.name.toLowerCase()) ?? technicianOrder.size),
     ),
   }));
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import Input from "@/components/ui/input";
 
@@ -10,13 +10,14 @@ const statusLabels = { ACTIVE: "Active", TERMINATED: "Terminate", LEAVE: "Leave"
 export default function TechnicianForm({
   onSubmit,
   initialValues,
-  departments,
+  departments = [],
   canManageAccount = false,
-  submitLabel = "Send Invite",
+  submitLabel = "Add",
   pendingLabel = "Preparing…",
 }) {
   const [state, action, pending] = useActionState(onSubmit, {});
-  const isEditing = Boolean(departments);
+  const isEditing = Boolean(initialValues);
+  const [role, setRole] = useState(initialValues?.role ?? "TECHNICIAN");
   const titleInput = (
     <Input
       name="title"
@@ -41,35 +42,27 @@ export default function TechnicianForm({
             defaultValue={state.values?.name ?? initialValues?.name}
             error={state.errors?.name}
           />
-          {!isEditing && titleInput}
-          <Input
-            name="email"
-            label="Email"
-            type="email"
-            autoComplete="off"
-            required
-            showRequiredIndicator={isEditing}
-            maxLength={254}
-            defaultValue={state.values?.email ?? initialValues?.email}
-            error={state.errors?.email}
-          />
-
-          {departments && (
-            <>
-              <Input label="Username" id="technician-username" value={initialValues.username ?? "Not set"} readOnly />
-              {titleInput}
+          {titleInput}
+          {role === "ADMIN" && <>
+            <Input name="email" label="Email" type="email" required maxLength={254} defaultValue={initialValues?.email ?? ""} error={state.errors?.email} />
+            <Input name="username" label="Username" maxLength={100} defaultValue={initialValues?.username ?? ""} error={state.errors?.username} />
+          </>}
               <Input
                 as="select"
                 name="departmentId"
                 label="Department"
                 floatLabel
                 hideEmptyOption
-                defaultValue={state.values?.departmentId ?? initialValues.departmentId ?? "unassigned"}
+                required={!isEditing}
+                showRequiredIndicator={false}
+                defaultValue={initialValues ? initialValues.departmentId ?? "unassigned" : ""}
                 error={state.errors?.departmentId}
               >
-                <option value="unassigned">Unassigned</option>
+                {isEditing ? <option value="unassigned">Unassigned</option> : <option value="" disabled>Select Dept.</option>}
                 {departments.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </Input>
+          {isEditing && (
+            <>
               {canManageAccount ? (
                 <Input
                   as="select"
@@ -77,7 +70,8 @@ export default function TechnicianForm({
                   label="Role"
                   floatLabel
                   hideEmptyOption
-                  defaultValue={state.values?.role ?? initialValues.role}
+                  value={role}
+                  onChange={(event) => setRole(event.target.value)}
                   error={state.errors?.role}
                 >
                   {Object.entries(roleLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
@@ -95,7 +89,7 @@ export default function TechnicianForm({
                   defaultValue={state.values?.status ?? (initialValues.status === "INVITED" ? "" : initialValues.status)}
                   error={state.errors?.status}
                 >
-                  {initialValues.status === "INVITED" && <option value="" disabled>Invited</option>}
+                  {initialValues.status === "INVITED" && <option value="">Invited</option>}
                   {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </Input>
               ) : (
@@ -107,7 +101,11 @@ export default function TechnicianForm({
           {state.error && <p role="alert" className="mt-2 text-sm leading-6 text-red-600">{state.error}</p>}
           {state.success && <p role="status" className="mt-2 text-sm leading-6 text-green-700">{state.success}</p>}
 
+          {!isEditing && departments.length === 0 && (
+            <p role="status" className="text-sm text-neutral-600">Create a department in Settings before adding a technician.</p>
+          )}
           <button
+            disabled={!isEditing && departments.length === 0}
             type="submit"
             className="flex h-[48px] w-full items-center justify-center rounded-none border border-[#111111] bg-[#111111] px-4 text-xs font-semibold uppercase tracking-[0.03em] text-white transition-colors hover:bg-[#333333] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-60 lg:text-sm"
           >

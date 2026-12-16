@@ -18,6 +18,8 @@ export async function requestAccountRecovery(kind, _state, formData) {
     const matches = await prisma.user.findMany({
       where: {
         status: "ACTIVE",
+        role: { in: ["ADMIN", "DEVELOPER"] },
+        email: { not: null },
         passwordHash: { not: null },
         OR: [
           { email: { equals: identifier, mode: "insensitive" } },
@@ -68,8 +70,8 @@ async function setPassword(formData, kind) {
       if (!request) return false;
       const updated = await tx.user.updateMany({
         where: { id: request.userId, email: request.email, sessionVersion: request.sessionVersion,
-          ...(invite ? { role: "TECHNICIAN", status: "INVITED", passwordHash: null }
-            : { status: "ACTIVE", passwordHash: { not: null } }) },
+          ...(invite ? { role: "ADMIN", status: "INVITED", passwordHash: null }
+            : { role: { in: ["ADMIN", "DEVELOPER"] }, status: "ACTIVE", passwordHash: { not: null } }) },
         data: { passwordHash, sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
       });
       return updated.count === 1;

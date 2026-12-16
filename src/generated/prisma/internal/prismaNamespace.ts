@@ -403,7 +403,8 @@ export const ModelName = {
   ScheduledReport: 'ScheduledReport',
   ScheduledReportRecipient: 'ScheduledReportRecipient',
   ScheduledReportCustomRecipient: 'ScheduledReportCustomRecipient',
-  ScheduledReportDelivery: 'ScheduledReportDelivery'
+  ScheduledReportDelivery: 'ScheduledReportDelivery',
+  AccountRecoveryRequest: 'AccountRecoveryRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "technicianDailyHours" | "department" | "scheduledReport" | "scheduledReportRecipient" | "scheduledReportCustomRecipient" | "scheduledReportDelivery"
+    modelProps: "user" | "technicianDailyHours" | "department" | "scheduledReport" | "scheduledReportRecipient" | "scheduledReportCustomRecipient" | "scheduledReportDelivery" | "accountRecoveryRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -941,6 +942,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AccountRecoveryRequest: {
+      payload: Prisma.$AccountRecoveryRequestPayload<ExtArgs>
+      fields: Prisma.AccountRecoveryRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountRecoveryRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountRecoveryRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountRecoveryRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountRecoveryRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>
+        }
+        findMany: {
+          args: Prisma.AccountRecoveryRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>[]
+        }
+        create: {
+          args: Prisma.AccountRecoveryRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>
+        }
+        createMany: {
+          args: Prisma.AccountRecoveryRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountRecoveryRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountRecoveryRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>
+        }
+        update: {
+          args: Prisma.AccountRecoveryRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountRecoveryRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountRecoveryRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountRecoveryRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountRecoveryRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountRecoveryRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountRecoveryRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountRecoveryRequest>
+        }
+        groupBy: {
+          args: Prisma.AccountRecoveryRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountRecoveryRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountRecoveryRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountRecoveryRequestCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1066,6 +1141,19 @@ export const ScheduledReportDeliveryScalarFieldEnum = {
 } as const
 
 export type ScheduledReportDeliveryScalarFieldEnum = (typeof ScheduledReportDeliveryScalarFieldEnum)[keyof typeof ScheduledReportDeliveryScalarFieldEnum]
+
+
+export const AccountRecoveryRequestScalarFieldEnum = {
+  userId: 'userId',
+  kind: 'kind',
+  tokenHash: 'tokenHash',
+  email: 'email',
+  sessionVersion: 'sessionVersion',
+  requestedAt: 'requestedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AccountRecoveryRequestScalarFieldEnum = (typeof AccountRecoveryRequestScalarFieldEnum)[keyof typeof AccountRecoveryRequestScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1402,6 +1490,7 @@ export type GlobalOmitConfig = {
   scheduledReportRecipient?: Prisma.ScheduledReportRecipientOmit
   scheduledReportCustomRecipient?: Prisma.ScheduledReportCustomRecipientOmit
   scheduledReportDelivery?: Prisma.ScheduledReportDeliveryOmit
+  accountRecoveryRequest?: Prisma.AccountRecoveryRequestOmit
 }
 
 /* Types for Logging */

@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }) {
   const canViewDiagnostics = user.role === "DEVELOPER";
 
   return (
-    <AppShell user={{ name: user.name, canViewDiagnostics }}>
+    <AppShell user={{ name: user.name, canManageTechnicians: user.role === "ADMIN", canViewDiagnostics }}>
       {canViewDiagnostics && <BrowserErrorMonitor />}
       {children}
     </AppShell>

@@ -6,19 +6,19 @@ import Breadcrumbs from "@/components/ui/breadcrumbs";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-import { sendTechnicianRecovery, updateTechnician } from "./actions";
+import { sendAdminInvite, sendTechnicianRecovery, updateTechnician } from "./actions";
 
 export const metadata = { title: "Edit Technician" };
 
 export default async function EditTechnicianPage({ params }) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  const canManageAccount = user.role === "ADMIN";
+  if (user.role !== "ADMIN") redirect("/dashboard/settings");
 
   const { id } = await params;
   const [account, departments] = await Promise.all([
     prisma.user.findUnique({
-      where: { id, role: { in: canManageAccount ? ["TECHNICIAN", "ADMIN"] : ["TECHNICIAN"] } },
+      where: { id, role: { in: ["TECHNICIAN", "ADMIN"] } },
       select: { name: true, email: true, title: true, username: true, status: true, role: true, departmentId: true, passwordHash: true },
     }),
     prisma.department.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
@@ -34,16 +34,16 @@ export default async function EditTechnicianPage({ params }) {
         <TechnicianForm
           initialValues={technician}
           departments={departments}
-          canManageAccount={canManageAccount}
+          canManageAccount
           onSubmit={updateTechnician.bind(null, id)}
           submitLabel="Update"
           pendingLabel="Updating…"
         />
-        {canManageAccount && (
-          <TechnicianRecoveryForm
-            sendRecovery={sendTechnicianRecovery.bind(null, id)}
-            canRecover={technician.status === "ACTIVE" && Boolean(passwordHash)}
-          />
+        {technician.role === "ADMIN" && technician.status === "INVITED" && technician.email && !passwordHash && (
+          <TechnicianRecoveryForm sendRecovery={sendAdminInvite.bind(null, id)} label="Send Invite" />
+        )}
+        {technician.role === "ADMIN" && technician.status === "ACTIVE" && technician.email && passwordHash && (
+          <TechnicianRecoveryForm sendRecovery={sendTechnicianRecovery.bind(null, id)} />
         )}
       </div>
     </div>

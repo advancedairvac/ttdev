@@ -28,7 +28,7 @@ export async function POST(request) {
       orderBy: { id: "asc" },
       include: {
         recipients: {
-          where: { user: { status: "ACTIVE", role: { in: ["ADMIN", "TECHNICIAN"] } } },
+          where: { user: { status: "ACTIVE", role: "ADMIN", email: { not: null } } },
           select: { user: { select: { email: true } } },
         },
         customRecipients: { select: { email: true } },
@@ -39,7 +39,7 @@ export async function POST(request) {
     for (const report of reports) {
       for (const run of dueReportRuns(report, now)) {
         const emails = new Set([...report.recipients.map(({ user }) => user.email),
-          ...report.customRecipients.map(({ email }) => email)].map((email) => email.trim().toLowerCase()));
+          ...report.customRecipients.map(({ email }) => email)].filter(Boolean).map((email) => email.trim().toLowerCase()));
         const runKey = `${report.id}/${run.frequency}/${run.date}`;
         const deliveries = await prisma.$queryRaw`
           SELECT "recipientKey" FROM "ScheduledReportDelivery" WHERE "runKey" = ${runKey}

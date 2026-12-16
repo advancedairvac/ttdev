@@ -226,7 +226,7 @@ export type UserGroupByOutputType = {
   name: string
   title: string | null
   username: string | null
-  email: string
+  email: string | null
   passwordHash: string | null
   sessionVersion: number
   role: $Enums.UserRole
@@ -264,7 +264,7 @@ export type UserWhereInput = {
   name?: Prisma.StringFilter<"User"> | string
   title?: Prisma.StringNullableFilter<"User"> | string | null
   username?: Prisma.StringNullableFilter<"User"> | string | null
-  email?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringNullableFilter<"User"> | string | null
   passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
@@ -275,6 +275,7 @@ export type UserWhereInput = {
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   dailyHours?: Prisma.TechnicianDailyHoursListRelationFilter
   reportSubscriptions?: Prisma.ScheduledReportRecipientListRelationFilter
+  recoveryRequests?: Prisma.AccountRecoveryRequestListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -282,7 +283,7 @@ export type UserOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   username?: Prisma.SortOrderInput | Prisma.SortOrder
-  email?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -293,6 +294,7 @@ export type UserOrderByWithRelationInput = {
   department?: Prisma.DepartmentOrderByWithRelationInput
   dailyHours?: Prisma.TechnicianDailyHoursOrderByRelationAggregateInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientOrderByRelationAggregateInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -314,6 +316,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   dailyHours?: Prisma.TechnicianDailyHoursListRelationFilter
   reportSubscriptions?: Prisma.ScheduledReportRecipientListRelationFilter
+  recoveryRequests?: Prisma.AccountRecoveryRequestListRelationFilter
 }, "id" | "username" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -321,7 +324,7 @@ export type UserOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   username?: Prisma.SortOrderInput | Prisma.SortOrder
-  email?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -344,7 +347,7 @@ export type UserScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"User"> | string
   title?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   username?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  email?: Prisma.StringWithAggregatesFilter<"User"> | string
+  email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   passwordHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
@@ -359,7 +362,7 @@ export type UserCreateInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -369,6 +372,7 @@ export type UserCreateInput = {
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   dailyHours?: Prisma.TechnicianDailyHoursCreateNestedManyWithoutTechnicianInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutUserInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -376,7 +380,7 @@ export type UserUncheckedCreateInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -386,6 +390,7 @@ export type UserUncheckedCreateInput = {
   departmentId?: string | null
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedCreateNestedManyWithoutTechnicianInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutUserInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -393,7 +398,7 @@ export type UserUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -403,6 +408,7 @@ export type UserUpdateInput = {
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   dailyHours?: Prisma.TechnicianDailyHoursUpdateManyWithoutTechnicianNestedInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientUpdateManyWithoutUserNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -410,7 +416,7 @@ export type UserUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -420,6 +426,7 @@ export type UserUncheckedUpdateInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedUpdateManyWithoutTechnicianNestedInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutUserNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -427,7 +434,7 @@ export type UserCreateManyInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -442,7 +449,7 @@ export type UserUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -456,7 +463,7 @@ export type UserUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -632,12 +639,26 @@ export type UserUpdateOneRequiredWithoutReportSubscriptionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportSubscriptionsInput, Prisma.UserUpdateWithoutReportSubscriptionsInput>, Prisma.UserUncheckedUpdateWithoutReportSubscriptionsInput>
 }
 
+export type UserCreateNestedOneWithoutRecoveryRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutRecoveryRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRecoveryRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRecoveryRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutRecoveryRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRecoveryRequestsInput
+  upsert?: Prisma.UserUpsertWithoutRecoveryRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRecoveryRequestsInput, Prisma.UserUpdateWithoutRecoveryRequestsInput>, Prisma.UserUncheckedUpdateWithoutRecoveryRequestsInput>
+}
+
 export type UserCreateWithoutDailyHoursInput = {
   id?: string
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -646,6 +667,7 @@ export type UserCreateWithoutDailyHoursInput = {
   updatedAt?: Date | string
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutUserInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyHoursInput = {
@@ -653,7 +675,7 @@ export type UserUncheckedCreateWithoutDailyHoursInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -662,6 +684,7 @@ export type UserUncheckedCreateWithoutDailyHoursInput = {
   updatedAt?: Date | string
   departmentId?: string | null
   reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutUserInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyHoursInput = {
@@ -685,7 +708,7 @@ export type UserUpdateWithoutDailyHoursInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -694,6 +717,7 @@ export type UserUpdateWithoutDailyHoursInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientUpdateManyWithoutUserNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyHoursInput = {
@@ -701,7 +725,7 @@ export type UserUncheckedUpdateWithoutDailyHoursInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -710,6 +734,7 @@ export type UserUncheckedUpdateWithoutDailyHoursInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutUserNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDepartmentInput = {
@@ -717,7 +742,7 @@ export type UserCreateWithoutDepartmentInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -726,6 +751,7 @@ export type UserCreateWithoutDepartmentInput = {
   updatedAt?: Date | string
   dailyHours?: Prisma.TechnicianDailyHoursCreateNestedManyWithoutTechnicianInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutUserInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDepartmentInput = {
@@ -733,7 +759,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -742,6 +768,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   updatedAt?: Date | string
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedCreateNestedManyWithoutTechnicianInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutUserInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDepartmentInput = {
@@ -778,7 +805,7 @@ export type UserScalarWhereInput = {
   name?: Prisma.StringFilter<"User"> | string
   title?: Prisma.StringNullableFilter<"User"> | string | null
   username?: Prisma.StringNullableFilter<"User"> | string | null
-  email?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringNullableFilter<"User"> | string | null
   passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
@@ -793,7 +820,7 @@ export type UserCreateWithoutReportSubscriptionsInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -802,6 +829,7 @@ export type UserCreateWithoutReportSubscriptionsInput = {
   updatedAt?: Date | string
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   dailyHours?: Prisma.TechnicianDailyHoursCreateNestedManyWithoutTechnicianInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportSubscriptionsInput = {
@@ -809,7 +837,7 @@ export type UserUncheckedCreateWithoutReportSubscriptionsInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -818,6 +846,7 @@ export type UserUncheckedCreateWithoutReportSubscriptionsInput = {
   updatedAt?: Date | string
   departmentId?: string | null
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedCreateNestedManyWithoutTechnicianInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportSubscriptionsInput = {
@@ -841,7 +870,7 @@ export type UserUpdateWithoutReportSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -850,6 +879,7 @@ export type UserUpdateWithoutReportSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   dailyHours?: Prisma.TechnicianDailyHoursUpdateManyWithoutTechnicianNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportSubscriptionsInput = {
@@ -857,7 +887,7 @@ export type UserUncheckedUpdateWithoutReportSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -866,6 +896,91 @@ export type UserUncheckedUpdateWithoutReportSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedUpdateManyWithoutTechnicianNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutRecoveryRequestsInput = {
+  id?: string
+  name: string
+  title?: string | null
+  username?: string | null
+  email?: string | null
+  passwordHash?: string | null
+  sessionVersion?: number
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  dailyHours?: Prisma.TechnicianDailyHoursCreateNestedManyWithoutTechnicianInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRecoveryRequestsInput = {
+  id?: string
+  name: string
+  title?: string | null
+  username?: string | null
+  email?: string | null
+  passwordHash?: string | null
+  sessionVersion?: number
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  departmentId?: string | null
+  dailyHours?: Prisma.TechnicianDailyHoursUncheckedCreateNestedManyWithoutTechnicianInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRecoveryRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutRecoveryRequestsInput>
+}
+
+export type UserUpsertWithoutRecoveryRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRecoveryRequestsInput, Prisma.UserUncheckedUpdateWithoutRecoveryRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRecoveryRequestsInput, Prisma.UserUncheckedCreateWithoutRecoveryRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRecoveryRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRecoveryRequestsInput, Prisma.UserUncheckedUpdateWithoutRecoveryRequestsInput>
+}
+
+export type UserUpdateWithoutRecoveryRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  dailyHours?: Prisma.TechnicianDailyHoursUpdateManyWithoutTechnicianNestedInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRecoveryRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dailyHours?: Prisma.TechnicianDailyHoursUncheckedUpdateManyWithoutTechnicianNestedInput
+  reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyDepartmentInput = {
@@ -873,7 +988,7 @@ export type UserCreateManyDepartmentInput = {
   name: string
   title?: string | null
   username?: string | null
-  email: string
+  email?: string | null
   passwordHash?: string | null
   sessionVersion?: number
   role?: $Enums.UserRole
@@ -887,7 +1002,7 @@ export type UserUpdateWithoutDepartmentInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -896,6 +1011,7 @@ export type UserUpdateWithoutDepartmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dailyHours?: Prisma.TechnicianDailyHoursUpdateManyWithoutTechnicianNestedInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientUpdateManyWithoutUserNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepartmentInput = {
@@ -903,7 +1019,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -912,6 +1028,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dailyHours?: Prisma.TechnicianDailyHoursUncheckedUpdateManyWithoutTechnicianNestedInput
   reportSubscriptions?: Prisma.ScheduledReportRecipientUncheckedUpdateManyWithoutUserNestedInput
+  recoveryRequests?: Prisma.AccountRecoveryRequestUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutDepartmentInput = {
@@ -919,7 +1036,7 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
@@ -936,11 +1053,13 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
 export type UserCountOutputType = {
   dailyHours: number
   reportSubscriptions: number
+  recoveryRequests: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   dailyHours?: boolean | UserCountOutputTypeCountDailyHoursArgs
   reportSubscriptions?: boolean | UserCountOutputTypeCountReportSubscriptionsArgs
+  recoveryRequests?: boolean | UserCountOutputTypeCountRecoveryRequestsArgs
 }
 
 /**
@@ -967,6 +1086,13 @@ export type UserCountOutputTypeCountReportSubscriptionsArgs<ExtArgs extends runt
   where?: Prisma.ScheduledReportRecipientWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRecoveryRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountRecoveryRequestWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -984,6 +1110,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
   dailyHours?: boolean | Prisma.User$dailyHoursArgs<ExtArgs>
   reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
+  recoveryRequests?: boolean | Prisma.User$recoveryRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1039,6 +1166,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
   dailyHours?: boolean | Prisma.User$dailyHoursArgs<ExtArgs>
   reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
+  recoveryRequests?: boolean | Prisma.User$recoveryRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1054,13 +1182,14 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     department: Prisma.$DepartmentPayload<ExtArgs> | null
     dailyHours: Prisma.$TechnicianDailyHoursPayload<ExtArgs>[]
     reportSubscriptions: Prisma.$ScheduledReportRecipientPayload<ExtArgs>[]
+    recoveryRequests: Prisma.$AccountRecoveryRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     title: string | null
     username: string | null
-    email: string
+    email: string | null
     passwordHash: string | null
     sessionVersion: number
     role: $Enums.UserRole
@@ -1465,6 +1594,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   department<T extends Prisma.User$departmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$departmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   dailyHours<T extends Prisma.User$dailyHoursArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dailyHoursArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TechnicianDailyHoursPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportSubscriptions<T extends Prisma.User$reportSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduledReportRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  recoveryRequests<T extends Prisma.User$recoveryRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recoveryRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountRecoveryRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1971,6 +2101,30 @@ export type User$reportSubscriptionsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.ScheduledReportRecipientScalarFieldEnum | Prisma.ScheduledReportRecipientScalarFieldEnum[]
+}
+
+/**
+ * User.recoveryRequests
+ */
+export type User$recoveryRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountRecoveryRequest
+   */
+  select?: Prisma.AccountRecoveryRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountRecoveryRequest
+   */
+  omit?: Prisma.AccountRecoveryRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountRecoveryRequestInclude<ExtArgs> | null
+  where?: Prisma.AccountRecoveryRequestWhereInput
+  orderBy?: Prisma.AccountRecoveryRequestOrderByWithRelationInput | Prisma.AccountRecoveryRequestOrderByWithRelationInput[]
+  cursor?: Prisma.AccountRecoveryRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountRecoveryRequestScalarFieldEnum | Prisma.AccountRecoveryRequestScalarFieldEnum[]
 }
 
 /**

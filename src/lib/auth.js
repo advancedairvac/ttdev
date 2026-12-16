@@ -67,7 +67,7 @@ export const getAuthenticatedUser = cache(async function getAuthenticatedUser() 
       },
     });
 
-    if (!user || user.status !== "ACTIVE" || user.sessionVersion !== (payload.sessionVersion ?? 0)) return null;
+    if (!user || !["ADMIN", "DEVELOPER"].includes(user.role) || user.status !== "ACTIVE" || user.sessionVersion !== (payload.sessionVersion ?? 0)) return null;
 
     return user;
   } catch {

@@ -30,7 +30,7 @@ export function ResetPasswordForm({ token, invite = false }) {
   const [state, action, pending] = useActionState(invite ? acceptTechnicianInvite : resetPassword, {});
   if (state.success) return (
     <div className="mt-6">
-      <p role="status" className="text-sm text-neutral-700">{invite ? "Your technician account is ready. Log in with your email and password." : "Your password has been updated. You can now log in."}</p>
+      <p role="status" className="text-sm text-neutral-700">{invite ? "Your admin account is ready. Log in with your email and password." : "Your password has been updated. You can now log in."}</p>
       <Link href="/login" className={button}>Return to Login</Link>
     </div>
   );

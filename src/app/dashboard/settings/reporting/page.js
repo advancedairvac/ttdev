@@ -16,7 +16,7 @@ export default async function Page() {
 
   const [recipients, reports] = await Promise.all([
     prisma.user.findMany({
-      where: { status: "ACTIVE", role: { in: ["ADMIN", "TECHNICIAN"] } },
+      where: { status: "ACTIVE", role: "ADMIN", email: { not: null } },
       orderBy: [{ name: "asc" }, { id: "asc" }],
       select: { id: true, name: true },
     }),

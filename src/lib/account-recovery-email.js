@@ -22,7 +22,11 @@ export async function sendAccountRecovery(user, kind, { includeUsername = false 
 
   const reserved = await prisma.$executeRaw`
     INSERT INTO "AccountRecoveryRequest" ("userId", "kind", "tokenHash", "email", "sessionVersion", "requestedAt", "expiresAt")
-    VALUES (${user.id}, ${kind}, ${tokenHash}, ${user.email}, ${user.sessionVersion}, ${now}, ${new Date(+now + 3_600_000)})
+    SELECT "id", ${kind}, ${tokenHash}, "email", "sessionVersion", ${now}, ${new Date(+now + 3_600_000)}
+    FROM "User"
+    WHERE "id" = ${user.id} AND "email" = ${user.email} AND "sessionVersion" = ${user.sessionVersion}
+      AND "role" IN ('ADMIN', 'DEVELOPER') AND "status" = 'ACTIVE' AND "passwordHash" IS NOT NULL
+    FOR UPDATE
     ON CONFLICT ("userId", "kind") DO UPDATE
     SET "tokenHash" = EXCLUDED."tokenHash", "email" = EXCLUDED."email",
         "sessionVersion" = EXCLUDED."sessionVersion", "requestedAt" = EXCLUDED."requestedAt", "expiresAt" = EXCLUDED."expiresAt"

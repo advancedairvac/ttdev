@@ -76,3 +76,8 @@ export type ScheduledReportCustomRecipient = Prisma.ScheduledReportCustomRecipie
  * 
  */
 export type ScheduledReportDelivery = Prisma.ScheduledReportDeliveryModel
+/**
+ * Model AccountRecoveryRequest
+ * 
+ */
+export type AccountRecoveryRequest = Prisma.AccountRecoveryRequestModel

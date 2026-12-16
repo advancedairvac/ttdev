@@ -40,7 +40,7 @@ const timezone = (value) => {
 
 const validRow = {
   departments: (r) => [r.id, r.name, r.nameKey].every(string),
-  users: (r) => string(r.id) && string(r.name) && email(r.email) && nullableText(r.title) &&
+  users: (r) => string(r.id) && string(r.name) && (email(r.email) || (r.role === "TECHNICIAN" && r.email === null)) && nullableText(r.title) &&
     nullableText(r.username) && (r.departmentId === null || string(r.departmentId)) &&
     ["ADMIN", "TECHNICIAN", "DEVELOPER"].includes(r.role) &&
     ["ACTIVE", "INVITED", "TERMINATED", "LEAVE"].includes(r.status),

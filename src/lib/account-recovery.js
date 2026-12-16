@@ -25,8 +25,8 @@ export async function isValidAccountLink(token, kind) {
     WHERE r."tokenHash" = ${hashToken(token)} AND r."kind" = ${kind}
       AND r."expiresAt" > ${new Date()} AND u."email" = r."email"
       AND u."sessionVersion" = r."sessionVersion"
-      AND ((r."kind" = 'password' AND u."status" = 'ACTIVE' AND u."passwordHash" IS NOT NULL)
-        OR (r."kind" = 'invite' AND u."status" = 'INVITED' AND u."role" = 'TECHNICIAN' AND u."passwordHash" IS NULL))
+      AND ((r."kind" = 'password' AND u."status" = 'ACTIVE' AND u."role" IN ('ADMIN', 'DEVELOPER') AND u."passwordHash" IS NOT NULL)
+        OR (r."kind" = 'invite' AND u."status" = 'INVITED' AND u."role" = 'ADMIN' AND u."passwordHash" IS NULL))
   `;
   return Boolean(request);
 }

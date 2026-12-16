@@ -15,23 +15,20 @@ const technicians = technicianDepartments.flatMap(({ id, technicians }) =>
 const accounts = [
   ["admin", "Tech Tracker Admin", UserRole.ADMIN],
   ["developer", "Tech Tracker Developer", UserRole.DEVELOPER],
-  ...technicians.map(({ username, name, departmentId, title = "Tech" }) => [username, name, UserRole.TECHNICIAN, departmentId, title]),
 ];
 
 async function seedUsers() {
-  const users = await Promise.all(accounts.map(async ([username, name, role, departmentId, title]) => ({
+  const users = await Promise.all(accounts.map(async ([username, name, role]) => ({
     username,
     name,
     role,
     email: `${username}@${domain}`,
     passwordHash: await bcrypt.hash(temporaryPassword, 12),
     status: UserStatus.ACTIVE,
-    departmentId,
-    title,
   })));
 
   const [admin] = users;
-  const mike = users.find(({ username }) => username === "mikem");
+  const mike = technicians.find(({ username }) => username === "mikem");
 
   await prisma.$transaction(async (tx) => {
     await tx.department.createMany({
@@ -43,10 +40,7 @@ async function seedUsers() {
     });
     const departments = await tx.department.findMany({ select: { id: true } });
     const departmentIds = new Set(departments.map(({ id }) => id));
-    const newUsers = users.map((user) => ({
-      ...user,
-      departmentId: departmentIds.has(user.departmentId) ? user.departmentId : null,
-    }));
+
 
     // Reuse the accounts from the original two-user seed when present.
     await tx.user.updateMany({
@@ -55,10 +49,18 @@ async function seedUsers() {
     });
     await tx.user.updateMany({
       where: { username: "technician", email: "technician@techtracker.example.invalid", role: UserRole.TECHNICIAN },
-      data: newUsers.find(({ username }) => username === mike.username),
+      data: { name: mike.name, title: mike.title, departmentId: departmentIds.has(mike.departmentId) ? mike.departmentId : null,
+        email: null, username: null, passwordHash: null, sessionVersion: { increment: 1 } },
     });
 
-    await tx.user.createMany({ data: newUsers, skipDuplicates: true });
+    await tx.user.createMany({ data: users, skipDuplicates: true });
+    for (const { name, title = "Tech", departmentId } of technicians) {
+      const existing = await tx.user.findFirst({ where: { name }, select: { id: true } });
+      if (!existing) {
+        await tx.user.create({ data: { name, title, role: UserRole.TECHNICIAN, status: UserStatus.ACTIVE,
+          departmentId: departmentIds.has(departmentId) ? departmentId : null } });
+      }
+    }
 
     const savedUsers = await tx.user.findMany({
       where: { username: { in: users.map(({ username }) => username) } },

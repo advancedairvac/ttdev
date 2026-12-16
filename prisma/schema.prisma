@@ -47,7 +47,7 @@ model User {
   name           String
   title          String?
   username       String?                @unique
-  email          String                 @unique
+  email          String?                @unique
   passwordHash   String?
   sessionVersion Int                    @default(0)
   role           UserRole               @default(TECHNICIAN)

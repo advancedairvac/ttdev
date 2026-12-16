@@ -19,6 +19,7 @@ export async function POST(request) {
     const user = await prisma.user.findFirst({
       select: { id: true, role: true, status: true, passwordHash: true, sessionVersion: true },
       where: {
+        role: { in: ["ADMIN", "DEVELOPER"] },
         OR: [
           {
             username: {

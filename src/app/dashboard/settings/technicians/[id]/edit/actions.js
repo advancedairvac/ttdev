@@ -1,8 +1,10 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { accountRecoveryUrl, hashToken } from "@/lib/account-recovery";
 import { sendAccountRecovery } from "@/lib/account-recovery-email";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,80 +18,141 @@ const statuses = ["ACTIVE", "TERMINATED", "LEAVE"];
 export async function updateTechnician(id, _previousState, formData) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
+  if (user.role !== "ADMIN") return { error: "Only an administrator can update this account." };
 
-  const { values, errors } = readTechnicianFields(formData);
-  values.departmentId = String(formData.get("departmentId") ?? "unassigned");
-  const selectedRole = formData.get("role");
-  const selectedStatus = formData.get("status") || null;
-
-  if (selectedRole !== null && !roles.includes(selectedRole)) errors.role = "Choose a valid role.";
-  if (selectedStatus !== null && !statuses.includes(selectedStatus)) errors.status = "Choose a valid account status.";
-  if (user.role !== "ADMIN" && (selectedRole !== null || selectedStatus !== null)) {
-    return { values, error: "Only an administrator can change role or account status." };
+  const role = formData.get("role");
+  const status = formData.get("status") || null;
+  const { values, errors } = readTechnicianFields(formData, { requireEmail: role === "ADMIN" });
+  const department = String(formData.get("departmentId") ?? "unassigned");
+  const username = String(formData.get("username") ?? "").trim().toLowerCase();
+  if (!roles.includes(role)) errors.role = "Choose a valid role.";
+  if (status !== null && !statuses.includes(status)) errors.status = "Choose a valid status.";
+  if (role === "ADMIN" && username && !/^[a-z0-9][a-z0-9._-]{0,99}$/.test(username)) {
+    errors.username = "Use up to 100 letters, numbers, periods, underscores or hyphens.";
   }
-  if (roles.includes(selectedRole)) values.role = selectedRole;
-  if (statuses.includes(selectedStatus)) values.status = selectedStatus;
-  if (Object.keys(errors).length) return { values, errors };
+  if (Object.keys(errors).length) return { errors };
 
-  const duplicateEmail = "That email is already in use.";
-  const allowedRoles = user.role === "ADMIN" ? roles : ["TECHNICIAN"];
-  let revokeSessions;
-
+  const email = role === "ADMIN" ? values.email : null;
+  const nextUsername = role === "ADMIN" ? username || null : null;
+  let result;
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    result = await prisma.$transaction(async (tx) => {
       const account = await tx.user.findUnique({
-        where: { id, role: { in: allowedRoles } },
-        select: { role: true, status: true, email: true },
+        where: { id, role: { in: roles } },
+        select: { role: true, status: true, email: true, username: true, passwordHash: true },
       });
       if (!account) return { error: "This account is no longer available." };
 
-      if (values.email !== account.email) {
-        const identifier = { equals: values.email, mode: "insensitive" };
-        const existing = await tx.user.findFirst({
-          where: { id: { not: id }, OR: [{ email: identifier }, { username: identifier }] },
-          select: { id: true },
-        });
-        if (existing) return { error: duplicateEmail };
+      if (email) {
+        for (const [field, value] of [["email", email], ["username", nextUsername]]) {
+          if (!value) continue;
+          const identifier = { equals: value, mode: "insensitive" };
+          const existing = await tx.user.findFirst({
+            where: { id: { not: id }, OR: [{ email: identifier }, { username: identifier }] },
+            select: { id: true },
+          });
+          if (existing) return { errors: { [field]: "This sign-in identifier is already in use." } };
+        }
       }
 
-      const nextRole = values.role ?? account.role;
-      const nextStatus = values.status ?? account.status;
+      const promoted = account.role === "TECHNICIAN" && role === "ADMIN";
+      const requestedStatus = status ?? (account.status === "INVITED" && role === "TECHNICIAN" ? "ACTIVE" : account.status);
+      const nextStatus = promoted || (role === "ADMIN" && requestedStatus === "ACTIVE" && !account.passwordHash)
+        ? "INVITED" : requestedStatus;
       if (account.role === "ADMIN" && account.status === "ACTIVE" &&
-          (nextRole !== "ADMIN" || nextStatus !== "ACTIVE")) {
-        const otherAdmins = await tx.user.count({ where: { id: { not: id }, role: "ADMIN", status: "ACTIVE" } });
-        if (otherAdmins === 0) return { error: "At least one active Admin must remain." };
+          (role !== "ADMIN" || nextStatus !== "ACTIVE")) {
+        const otherAdmins = await tx.user.count({
+          where: { id: { not: id }, role: "ADMIN", status: "ACTIVE", passwordHash: { not: null }, email: { not: null } },
+        });
+        if (!otherAdmins) return { error: "At least one active Admin with sign-in access must remain." };
       }
 
-      const sessionsChanged = nextRole !== account.role || nextStatus !== account.status;
+      const revoke = role !== account.role || nextStatus !== account.status ||
+        email !== account.email || nextUsername !== account.username;
       await tx.user.update({
-        where: { id, role: account.role, status: account.status },
+        where: { id },
         data: {
-          ...values,
-          title: values.title || null,
-          departmentId: values.departmentId === "unassigned" ? null : values.departmentId,
-          ...(sessionsChanged ? { sessionVersion: { increment: 1 } } : {}),
+          name: values.name, title: values.title || null, role, status: nextStatus, email, username: nextUsername,
+          departmentId: department === "unassigned" ? null : department,
+          ...(role === "TECHNICIAN" || promoted ? { passwordHash: null } : {}),
+          ...(revoke ? { sessionVersion: { increment: 1 } } : {}),
         },
-        select: { id: true },
       });
-      return { sessionsChanged };
+      if (revoke || role === "TECHNICIAN") {
+        await tx.$executeRaw`DELETE FROM "AccountRecoveryRequest" WHERE "userId" = ${id}`;
+      }
+      if (role === "TECHNICIAN" || promoted) {
+        await tx.scheduledReportRecipient.deleteMany({ where: { userId: id } });
+      }
+      return { revoke, invited: nextStatus === "INVITED" };
     }, { isolationLevel: "Serializable" });
-    if (result.error) return { values, error: result.error };
-    revokeSessions = result.sessionsChanged;
+    if (result.error || result.errors) return result;
   } catch (error) {
-    if (error?.code === "P2002") return { values, error: duplicateEmail };
-    if (error?.code === "P2025" || error?.code === "P2034") return { values, error: "This account changed. Reload the page and try again." };
-    if (error?.code === "P2003") return { values, errors: { departmentId: "Choose an available department." } };
-
+    if (error?.code === "P2002") return { error: "That sign-in identifier is already in use." };
+    if (error?.code === "P2003") return { errors: { departmentId: "Choose an available department." } };
+    if (error?.code === "P2034") return { error: "This account changed. Try again." };
     recordServerError(listPath, "Technician details could not be updated");
-    return { values, error: "Unable to update this technician. Please try again." };
+    return { error: "Unable to update this account. Try again." };
   }
 
   revalidatePath("/dashboard", id === user.id ? "layout" : "page");
   revalidatePath("/dashboard/settings");
   revalidatePath(listPath);
-  if (id === user.id && revokeSessions) redirect("/login");
-  if (revokeSessions) redirect(listPath);
-  return { values, success: "Account updated." };
+  revalidatePath(`${listPath}/${id}/edit`);
+  if (id === user.id && result.revoke) redirect("/login");
+  return { success: result.invited ? "Admin saved. Send the invite to enable sign-in." : "Account updated." };
+}
+
+export async function sendAdminInvite(id) {
+  const admin = await getAuthenticatedUser();
+  if (!admin) redirect("/login");
+  if (admin.role !== "ADMIN") return { error: "Only an administrator can send invites." };
+
+  try {
+    const from = process.env.RESEND_FROM_EMAIL?.trim();
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!from || !apiKey) return { error: "Configure the Resend sender and API key." };
+    const user = await prisma.user.findUnique({
+      where: { id, role: "ADMIN", status: "INVITED", passwordHash: null, email: { not: null } },
+      select: { id: true, email: true, sessionVersion: true },
+    });
+    if (!user) return { error: "Save the pending admin account before sending an invite." };
+    const token = randomBytes(32).toString("hex");
+    const url = accountRecoveryUrl(token, "/accept-invite");
+    const tokenHash = hashToken(token);
+    const now = new Date();
+    const reserved = await prisma.$executeRaw`
+      INSERT INTO "AccountRecoveryRequest" ("userId", "kind", "tokenHash", "email", "sessionVersion", "requestedAt", "expiresAt")
+      SELECT "id", 'invite', ${tokenHash}, "email", "sessionVersion", ${now}, ${new Date(+now + 86_400_000)}
+      FROM "User"
+      WHERE "id" = ${user.id} AND "email" = ${user.email} AND "sessionVersion" = ${user.sessionVersion}
+        AND "role" = 'ADMIN' AND "status" = 'INVITED' AND "passwordHash" IS NULL
+      FOR UPDATE
+      ON CONFLICT ("userId", "kind") DO UPDATE
+      SET "tokenHash" = EXCLUDED."tokenHash", "email" = EXCLUDED."email",
+          "sessionVersion" = EXCLUDED."sessionVersion", "requestedAt" = EXCLUDED."requestedAt", "expiresAt" = EXCLUDED."expiresAt"
+      WHERE "AccountRecoveryRequest"."requestedAt" <= ${new Date(+now - 60_000)}
+    `;
+    if (!reserved) return { error: "An invitation was recently requested. Wait one minute before resending." };
+
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from, to: [user.email], subject: "Your Tech Tracker admin invitation",
+        text: `You've been invited to Tech Tracker as an admin. Set your password using this link within 24 hours:\n\n${url}\n\nThen sign in with your email address and password.`,
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) {
+      await prisma.$executeRaw`DELETE FROM "AccountRecoveryRequest" WHERE "tokenHash" = ${tokenHash}`;
+      throw new Error("Resend rejected the invitation.");
+    }
+    return { success: "Admin invitation sent." };
+  } catch {
+    recordServerError(listPath, "Admin invitation could not be sent");
+    return { error: "Unable to confirm the invite email. Try again shortly." };
+  }
 }
 
 export async function sendTechnicianRecovery(id) {
@@ -99,7 +162,7 @@ export async function sendTechnicianRecovery(id) {
 
   try {
     const account = await prisma.user.findUnique({
-      where: { id, role: { in: roles }, status: "ACTIVE", passwordHash: { not: null } },
+      where: { id, role: "ADMIN", status: "ACTIVE", email: { not: null }, passwordHash: { not: null } },
       select: { id: true, email: true, username: true, sessionVersion: true },
     });
     if (!account) return { error: "Recovery is available for active accounts with a password." };
@@ -111,3 +174,4 @@ export async function sendTechnicianRecovery(id) {
     return { error: "Unable to confirm the recovery email. Try again shortly." };
   }
 }
+

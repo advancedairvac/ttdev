@@ -57,7 +57,8 @@ export const ModelName = {
   ScheduledReport: 'ScheduledReport',
   ScheduledReportRecipient: 'ScheduledReportRecipient',
   ScheduledReportCustomRecipient: 'ScheduledReportCustomRecipient',
-  ScheduledReportDelivery: 'ScheduledReportDelivery'
+  ScheduledReportDelivery: 'ScheduledReportDelivery',
+  AccountRecoveryRequest: 'AccountRecoveryRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -162,6 +163,19 @@ export const ScheduledReportDeliveryScalarFieldEnum = {
 } as const
 
 export type ScheduledReportDeliveryScalarFieldEnum = (typeof ScheduledReportDeliveryScalarFieldEnum)[keyof typeof ScheduledReportDeliveryScalarFieldEnum]
+
+
+export const AccountRecoveryRequestScalarFieldEnum = {
+  userId: 'userId',
+  kind: 'kind',
+  tokenHash: 'tokenHash',
+  email: 'email',
+  sessionVersion: 'sessionVersion',
+  requestedAt: 'requestedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AccountRecoveryRequestScalarFieldEnum = (typeof AccountRecoveryRequestScalarFieldEnum)[keyof typeof AccountRecoveryRequestScalarFieldEnum]
 
 
 export const SortOrder = {

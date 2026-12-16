@@ -13,7 +13,9 @@ export default function AppSidebar({
 }) {
   const pathname = usePathname();
 
-  const items = navigation.filter((item) => !item.developerOnly || user?.canViewDiagnostics);
+  const items = navigation.filter((item) =>
+    (!item.developerOnly || user?.canViewDiagnostics) && (!item.adminOnly || user?.canManageTechnicians),
+  );
 
   const primaryItems = items.filter((item) => item.type === "primary");
   const secondaryItems = items.filter((item) => item.type === "secondary");
