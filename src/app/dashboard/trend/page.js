@@ -7,7 +7,7 @@ export const metadata = { title: "Trend" };
 
 async function loadTechnicians() {
   return prisma.user.findMany({
-    where: { role: "TECHNICIAN", status: "ACTIVE" },
+    where: { role: { in: ["TECHNICIAN", "ADMIN"] }, status: "ACTIVE", OR: [{ role: "TECHNICIAN" }, { departmentId: { not: null } }] },
     orderBy: { name: "asc" },
     select: { id: true, name: true, department: { select: { id: true, name: true } } },
   });

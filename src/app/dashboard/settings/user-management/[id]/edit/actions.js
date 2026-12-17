@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { recordServerError } from "@/lib/server-diagnostics";
 import { readTechnicianFields } from "@/lib/technician-fields";
 
-const listPath = "/dashboard/settings/technicians";
+const listPath = "/dashboard/settings/user-management";
 const roles = ["TECHNICIAN", "ADMIN"];
 const statuses = ["ACTIVE", "TERMINATED", "LEAVE"];
 

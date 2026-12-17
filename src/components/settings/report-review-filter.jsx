@@ -34,7 +34,7 @@ export default function ReportReviewFilter({ technicians }) {
     <>
       <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage="Review Report" />
       <h1 className="sr-only">{title}</h1>
-      <div className="w-full min-w-0 max-w-[60rem] lg:mx-auto">
+      <div className="w-full min-w-0 [--page-content-width:60rem] viewport-centered">
         <div className="flex w-full max-w-[42rem] flex-col gap-3">
           <DateNavigation key={unit} unit={unit} value={date}
             onChange={(value) => setSelections((current) => ({ ...current, [unit]: value }))} />

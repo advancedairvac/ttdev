@@ -148,3 +148,18 @@ input[type="reset"] {
     display: inline;
   }
 }
+
+.dashboard-shell {
+  --dashboard-sidebar-width: clamp(240px, 21.2vw, 360px);
+}
+
+.viewport-centered {
+  max-width: var(--page-content-width);
+}
+
+@media (min-width: 64rem) {
+  .viewport-centered {
+    width: min(100%, var(--page-content-width));
+    margin-inline-start: max(0px, calc((100% - var(--dashboard-sidebar-width) - var(--page-content-width)) / 2));
+  }
+}

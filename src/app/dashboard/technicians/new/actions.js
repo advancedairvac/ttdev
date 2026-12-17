@@ -14,14 +14,12 @@ export async function addTechnician(_state, formData) {
   if (user.role !== "ADMIN") return { error: "Only an administrator can add technicians." };
   const { values, errors } = readTechnicianFields(formData, { requireEmail: false });
   const departmentId = formData.get("departmentId");
-  if (typeof departmentId !== "string" || !departmentId || departmentId === "unassigned") {
-    errors.departmentId = "Choose a department.";
-  }
+  const assignedDepartmentId = typeof departmentId === "string" && departmentId !== "unassigned" ? departmentId : null;
   if (Object.keys(errors).length) return { errors };
 
   try {
     await prisma.user.create({
-      data: { name: values.name, title: values.title || null, departmentId, role: "TECHNICIAN", status: "ACTIVE" },
+      data: { name: values.name, title: values.title || null, departmentId: assignedDepartmentId, role: "TECHNICIAN", status: "ACTIVE" },
       select: { id: true },
     });
   } catch (error) {
@@ -32,6 +30,6 @@ export async function addTechnician(_state, formData) {
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/trend");
-  revalidatePath("/dashboard/settings/technicians");
+  revalidatePath("/dashboard/settings/user-management");
   return { success: "Technician added." };
 }

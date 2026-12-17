@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 
-import { prisma } from "@/lib/prisma";
+import { prisma, refreshDatabaseCacheOnLogin } from "@/lib/prisma";
 import { createSession } from "@/lib/auth";
 import { recordServerError } from "@/lib/server-diagnostics";
 
@@ -48,6 +48,7 @@ export async function POST(request) {
     }
 
     await createSession(user);
+    refreshDatabaseCacheOnLogin();
 
     return new Response(null, { status: 303, headers: { Location: "/dashboard" } });
   } catch (error) {

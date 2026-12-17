@@ -19,10 +19,14 @@ export default function TechnicianForm({
   const [state, action, pending] = useActionState(onSubmit, {});
   const isEditing = Boolean(initialValues);
   const [role, setRole] = useState(initialValues?.role ?? "TECHNICIAN");
+  const [departmentId, setDepartmentId] = useState(
+    initialValues ? initialValues.departmentId ?? "unassigned" : "",
+  );
   const titleInput = (
     <Input
       name="title"
       label="Title"
+      floatLabel={isEditing}
       maxLength={100}
       defaultValue={state.values?.title ?? initialValues?.title ?? ""}
       error={state.errors?.title}
@@ -30,12 +34,13 @@ export default function TechnicianForm({
   );
 
   return (
-    <section className="w-full max-w-[700px] lg:mx-auto">
+    <section className={isEditing ? "w-full" : "w-full viewport-centered [--page-content-width:700px]"}>
       <form action={action} className="w-full">
         <fieldset disabled={pending} className="flex w-full min-w-0 flex-col gap-[9px]">
           <Input
             name="name"
             label="Name"
+            floatLabel={isEditing}
             autoComplete="off"
             required
             showRequiredIndicator={isEditing}
@@ -51,15 +56,18 @@ export default function TechnicianForm({
               <Input
                 as="select"
                 name="departmentId"
-                label="Department"
-                floatLabel
+                label="Dept."
+                floatLabel={isEditing}
+                aria-label="Department"
                 hideEmptyOption
-                required={!isEditing}
+                required={false}
                 showRequiredIndicator={false}
-                defaultValue={initialValues ? initialValues.departmentId ?? "unassigned" : ""}
+                value={departmentId}
+                onChange={(event) => setDepartmentId(event.target.value)}
                 error={state.errors?.departmentId}
               >
-                {isEditing ? <option value="unassigned">Unassigned</option> : <option value="" disabled>Select Dept.</option>}
+                {!isEditing && <option value="" disabled hidden />}
+                <option value="unassigned">Unassigned</option>
                 {departments.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </Input>
           {isEditing && (
@@ -100,8 +108,6 @@ export default function TechnicianForm({
           )}
 
           {state.error && <p role="alert" className="mt-2 text-sm leading-6 text-red-600">{state.error}</p>}
-          {state.success && <p role="status" className="mt-2 text-sm leading-6 text-green-700">{state.success}</p>}
-
           {!isEditing && departments.length === 0 && (
             <p role="status" className="text-sm text-neutral-600">Create a department in Settings before adding a technician.</p>
           )}
@@ -112,6 +118,7 @@ export default function TechnicianForm({
           >
             {pending && <LoadingOverlay label="Saving technician" />}{pending ? pendingLabel : submitLabel}
           </button>
+          {state.success && <p role="status" className="text-sm leading-6 text-green-700">{state.success}</p>}
         </fieldset>
       </form>
     </section>

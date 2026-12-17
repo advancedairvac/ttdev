@@ -15,29 +15,21 @@ const departmentOrder = new Map(technicianDepartments.map(({ id }, index) => [id
 const technicianOrder = new Map(seededTechnicians.map(({ name }, index) => [name.toLowerCase(), index]));
 
 async function loadGroups() {
-  const [departments, unassigned] = await Promise.all([
-    prisma.department.findMany({
+  const departments = await prisma.department.findMany({
       orderBy: { name: "asc" },
       select: {
         id: true,
         name: true,
         users: {
-          where: { role: "TECHNICIAN", status: "ACTIVE" },
+          where: { role: { in: ["TECHNICIAN", "ADMIN"] }, status: "ACTIVE" },
           orderBy: { name: "asc" },
           select: { id: true, name: true, title: true },
         },
       },
-    }),
-    prisma.user.findMany({
-      where: { role: "TECHNICIAN", status: "ACTIVE", departmentId: null },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true, title: true },
-    }),
-  ]);
+    });
   const groups = departments.filter(({ users }) => users.length).sort((first, second) =>
     (departmentOrder.get(first.id) ?? departmentOrder.size) - (departmentOrder.get(second.id) ?? departmentOrder.size),
   );
-  if (unassigned.length) groups.push({ id: "unassigned", name: "Unassigned", users: unassigned });
   return groups.map(({ users, ...department }) => ({
     ...department,
     users: users.toSorted((first, second) =>

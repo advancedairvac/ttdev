@@ -19,7 +19,7 @@ export async function saveScheduledReport(values, id = null) {
   const subject = clean(values.subject);
   const reportingTime = clean(values.time);
   const timezone = clean(values.timezone);
-  if (!reportTimezones.includes(timezone)) return { error: "Choose a timezone from the America list." };
+  if (!reportTimezones.includes(timezone)) return { error: "Choose Pacific USA as the timezone." };
   if (!name || name.length > 100 || !subject || subject.length > 200 ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(reportingTime)) {
     return { error: "Enter a valid report name, subject and time." };

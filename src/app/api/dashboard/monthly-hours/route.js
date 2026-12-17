@@ -21,7 +21,7 @@ export async function GET(request) {
       by: ["technicianId"],
       where: {
         date: { gte: start, lt: end },
-        technician: { role: "TECHNICIAN", status: "ACTIVE" },
+        technician: { role: { in: ["TECHNICIAN", "ADMIN"] }, status: "ACTIVE", OR: [{ role: "TECHNICIAN" }, { departmentId: { not: null } }] },
       },
       _sum: { hoursProduced: true, hoursWorked: true },
       _avg: { hoursProduced: true, hoursWorked: true },

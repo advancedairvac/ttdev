@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import AppHeader from "@/components/layout/app-header";
 import AppSidebar from "@/components/layout/app-sidebar";
@@ -8,14 +8,28 @@ import MobileNavigation from "@/components/layout/mobile-navigation";
 import AppFooter from "@/components/layout/app-footer";
 
 import { PageTaglineDisplay, PageTaglineProvider } from "@/components/ui/page-tagline";
+import { refreshCachedHours } from "@/lib/hours/client-cache";
 
 export default function AppShell({ children, user }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tagline, setTagline] = useState(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
+  useEffect(() => {
+    refreshCachedHours().catch(() => {});
+    const timer = window.setInterval(() => refreshCachedHours().catch(() => {}), 15 * 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshCachedHours().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
   return (
-    <div className="flex min-h-screen w-full bg-white text-neutral-950">
+    <div className="dashboard-shell flex min-h-screen w-full bg-white text-neutral-950">
       <AppSidebar user={user} />
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">

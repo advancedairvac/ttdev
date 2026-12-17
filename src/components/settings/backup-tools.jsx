@@ -60,7 +60,7 @@ export default function BackupTools() {
   }
 
   return (
-    <div className="w-full max-w-[42rem] space-y-3 lg:mx-auto">
+    <div className="w-full [--page-content-width:42rem] space-y-3 viewport-centered">
       <section className="space-y-3 border border-neutral-300 p-4 sm:p-5">
         <h2 className="text-base font-bold uppercase">Download Backup</h2>
         <p className="text-sm text-neutral-600">

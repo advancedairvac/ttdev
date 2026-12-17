@@ -21,7 +21,7 @@ export async function GET(request) {
     const rows = await prisma.technicianDailyHours.findMany({
       where: {
         date: { gte: start, lte: end },
-        technician: { role: "TECHNICIAN", status: "ACTIVE" },
+        technician: { role: { in: ["TECHNICIAN", "ADMIN"] }, status: "ACTIVE", OR: [{ role: "TECHNICIAN" }, { departmentId: { not: null } }] },
       },
       select: { technicianId: true, date: true, hoursProduced: true },
     });

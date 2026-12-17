@@ -6,7 +6,7 @@ import { useId, useRef, useState } from "react";
 
 import { saveScheduledReport } from "@/app/dashboard/settings/reporting/actions";
 import Input from "@/components/ui/input";
-import { defaultReportTimezone, reportFrequencies as frequencies, reportTimezones, reportWeekdays as weekdays } from "@/lib/scheduled-reports";
+import { defaultReportTimezone, reportFrequencies as frequencies, reportWeekdays as weekdays } from "@/lib/scheduled-reports";
 const buttonClass = "inline-flex min-h-11 cursor-pointer items-center justify-center border border-black px-4 text-xs font-semibold uppercase tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2";
 const emptyReport = { name: "", subject: "", time: "", timezone: defaultReportTimezone, schedules: ["Daily"], days: [], recipients: [] };
 
@@ -28,9 +28,48 @@ function Checkbox({ children, ...props }) {
   );
 }
 
+function getNextSend(report) {
+  const timezone = report.timezone || defaultReportTimezone;
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone, year: "numeric", month: "short", day: "numeric", weekday: "short",
+  });
+  const now = new Date();
+  const [hour = "00", minute = "00"] = (report.time || "00:00").split(":");
+  for (let offset = 0; offset <= 35; offset++) {
+    const date = new Date(now);
+    date.setDate(date.getDate() + offset);
+    const parts = Object.fromEntries(formatter.formatToParts(date).map(({ type, value }) => [type, value]));
+    const weekday = parts.weekday.toUpperCase();
+    const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+    const todayParts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(now).map(({ type, value }) => [type, value]));
+    const todayKey = `${todayParts.year}-${todayParts.month}-${todayParts.day}`;
+    const reportTime = `${hour}:${minute}`;
+    const nowParts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+      timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(now).map(({ type, value }) => [type, value]));
+    const isPastToday = dateKey === todayKey && reportTime <= `${nowParts.hour}:${nowParts.minute}`;
+    const nextDay = new Date(Date.UTC(Number(parts.year), new Date(`${parts.month} 1, ${parts.year}`).getMonth(), Number(parts.day) + 1));
+    const isMonthEnd = nextDay.getUTCDate() === 1;
+    const schedules = report.schedules.map((item) => item.toUpperCase());
+    const selectedWeekdays = report.days.map((day) => day.toUpperCase());
+    const due = (schedules.includes("DAILY") && (!selectedWeekdays.length || selectedWeekdays.includes(weekday))) ||
+      (schedules.includes("WEEKLY") && weekday === (selectedWeekdays[0] || "FRI")) ||
+      (schedules.includes("MONTHLY") && isMonthEnd);
+    if (!due || isPastToday) continue;
+    const displayDate = new Intl.DateTimeFormat("en-US", { timeZone: timezone, month: "2-digit", day: "2-digit", year: "numeric" }).format(date);
+    return displayDate;
+  }
+  return "No upcoming send";
+}
+
 function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
   const formId = useId();
   const [error, setError] = useState("");
+  const [subject, setSubject] = useState(report.subject ?? "");
+  const [schedule, setSchedule] = useState(report.schedules[0] ?? "Daily");
+  const [weeklyDay, setWeeklyDay] = useState(report.days[0] ?? "Fri");
   const [recipients, setRecipients] = useState(() =>
     (report.recipients.length ? report.recipients : [{ name: "", email: "" }])
       .map((recipient, key) => ({ ...recipient, key })),
@@ -59,8 +98,8 @@ function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
     const result = await onSave({
       name, subject, schedules: [schedule],
       time: fields.get("time"),
-      timezone: fields.get("timezone"),
-      days: fields.getAll("day"),
+      timezone: defaultReportTimezone,
+      days: schedule === "Daily" ? fields.getAll("day") : schedule === "Weekly" ? [fields.get("weeklyDay")] : [],
       recipients: recipientList,
     });
     if (result.error) setError(result.error);
@@ -70,13 +109,16 @@ function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
     <form onSubmit={handleSubmit} className="grid gap-4 border-t border-neutral-300 p-4">
       <div className="grid gap-3">
         <Input id={`${formId}-name`} name="name" label="Report Name" defaultValue={report.name} required showRequiredIndicator={false} maxLength={100} />
-        <Input id={`${formId}-subject`} name="subject" label="Email Subject" defaultValue={report.subject} required showRequiredIndicator={false} maxLength={200} />
+        <Input id={`${formId}-subject`} name="subject" label="Email Subject" value={subject} onChange={(event) => setSubject(event.target.value)} required showRequiredIndicator={false} maxLength={200} />
       </div>
       <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
         <legend className="pr-2 text-xs font-semibold uppercase">Schedule</legend>
         <div className="grid gap-2">
           <Input id={`${formId}-schedule`} as="select" variant="plain" name="schedule"
-            aria-label="Schedule" defaultValue={report.schedules[0] ?? "Daily"} hideEmptyOption required>
+            aria-label="Schedule" value={schedule} onChange={(event) => {
+              setSchedule(event.target.value);
+              setSubject((current) => /\{\{\s*date\s*\}\}/i.test(current) ? current : `${current.trim()} {{date}}`.trim());
+            }} hideEmptyOption required>
             {frequencies.map((frequency) => <option key={frequency} value={frequency}>{frequency}</option>)}
           </Input>
           <p className="text-xs text-neutral-600">Weekly on Fridays · Monthly at the end of the month</p>
@@ -85,19 +127,22 @@ function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Input id={`${formId}-time`} name="time" label="Reporting Time" type="time" floatLabel defaultValue={report.time}
           className="cursor-pointer" onClick={({ currentTarget }) => currentTarget.showPicker?.()} required showRequiredIndicator={false} />
-        <Input id={`${formId}-timezone`} as="select" name="timezone" label="Timezone" floatLabel hideEmptyOption
-          required showRequiredIndicator={false} defaultValue={report.timezone}>
-          {reportTimezones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-        </Input>
+        <p className="flex min-h-[50px] items-center text-sm text-neutral-600" aria-label="Timezone">GMT-5</p>
       </div>
-      <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
+      {schedule === "Daily" && <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
         <legend className="pr-2 text-xs font-semibold uppercase">Days</legend>
         <div className="flex flex-wrap gap-x-4">
-          {weekdays.map((day) => (
-            <Checkbox key={day} name="day" value={day} defaultChecked={report.days.includes(day)}>{day}</Checkbox>
-          ))}
+          {weekdays.map((day) => <Checkbox key={day} name="day" value={day}
+            defaultChecked={report.days.length ? report.days.some((saved) => saved.toLowerCase() === day.toLowerCase()) : true}>{day}</Checkbox>)}
         </div>
-      </fieldset>
+      </fieldset>}
+      {schedule === "Weekly" && <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
+        <legend className="pr-2 text-xs font-semibold uppercase">Day</legend>
+        <div className="flex flex-wrap gap-x-4">
+          {weekdays.map((day) => <Checkbox key={day} name="weeklyDay" type="radio" value={day}
+            checked={weeklyDay.toLowerCase() === day.toLowerCase()} onChange={() => setWeeklyDay(day)}>{day}</Checkbox>)}
+        </div>
+      </fieldset>}
       <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
         <legend className="pr-2 text-xs font-semibold uppercase">Recipients</legend>
         <div className="grid gap-2">
@@ -162,7 +207,7 @@ export default function ReportingEditor({ reports }) {
       <div className="flex justify-end">
         <Link href="/dashboard/settings/reporting/review" className={buttonClass}>Review Report</Link>
       </div>
-      <div className="grid w-full max-w-[42rem] gap-3 lg:mx-auto">
+      <div className="grid w-full [--page-content-width:42rem] gap-3 viewport-centered">
         <section className="border border-neutral-300 bg-white">
           <button type="button" disabled={saving} aria-expanded={open === "new"} aria-controls={open === "new" ? newPanel : undefined}
             onClick={() => toggle("new")} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-base font-bold uppercase focus-visible:outline-2 focus-visible:-outline-offset-2">
@@ -178,9 +223,9 @@ export default function ReportingEditor({ reports }) {
               <button type="button" disabled={saving} aria-expanded={open === report.id} aria-controls={open === report.id ? report.id : undefined}
                 onClick={() => toggle(report.id)} className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2">
                 <span className="min-w-0">
-                  <span className="block break-words text-lg font-bold uppercase">{report.name}</span>
-                  <span className="mt-1 block break-words text-xs text-neutral-600">{report.subject}</span>
-                  <span className="mt-2 block break-words text-xs tabular-nums">{report.schedules.join(", ")} / {report.time} / {report.timezone}</span>
+                  <span className="block break-words text-base font-bold uppercase">{report.name}</span>
+                  <span className="mt-1 block break-words text-xs text-neutral-600">{report.subject.replace(/\s*\{\{\s*date\s*\}\}/gi, ` | ${getNextSend(report)}`)}</span>
+                  <span className="mt-2 block break-words text-xs tabular-nums">{report.schedules[0]} at {new Intl.DateTimeFormat("en-US", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date(Date.UTC(2000, 0, 1, Number(report.time?.split(":")[0] ?? 0), Number(report.time?.split(":")[1] ?? 0)))).replace(" ", "")}</span>
                 </span>
                 <ExpandIcon open={open === report.id} />
               </button>

@@ -40,7 +40,7 @@ export default async function DepartmentsPage() {
   return (
     <div className="pb-8">
       <SettingsSubpage title={metadata.title} />
-      <div className="grid max-w-3xl gap-6 lg:mx-auto lg:w-full">
+      <div className="grid [--page-content-width:48rem] gap-6 viewport-centered lg:w-full">
         <section aria-labelledby="new-department" className="space-y-3">
           <h2 id="new-department" className="text-sm font-bold uppercase tracking-wide">New Department</h2>
           <DepartmentActionForm label="Create" action={createDepartment}>

@@ -42,7 +42,7 @@ export async function GET(request) {
 
   try {
     const rows = await prisma.technicianDailyHours.findMany({
-      where: { date, technician: { role: "TECHNICIAN", status: "ACTIVE" } },
+      where: { date, technician: { role: { in: ["TECHNICIAN", "ADMIN"] }, status: "ACTIVE", OR: [{ role: "TECHNICIAN" }, { departmentId: { not: null } }] } },
       select: { technicianId: true, ...entryFields },
     });
     const entries = Object.fromEntries(rows.map(({ technicianId, ...entry }) => [
@@ -89,11 +89,14 @@ export async function POST(request) {
   }
 
   try {
-    const technician = await prisma.user.findFirst({
-      where: { id: technicianId, role: "TECHNICIAN", status: "ACTIVE" },
-      select: { id: true },
+    const technician = await prisma.user.findUnique({
+      where: { id: technicianId },
+      select: { id: true, role: true, status: true, departmentId: true },
     });
-    if (!technician) {
+    const canTrackHours = technician?.status === "ACTIVE" &&
+      (technician.role === "TECHNICIAN" ||
+        (technician.role === "ADMIN" && technician.departmentId !== null));
+    if (!canTrackHours) {
       return Response.json({ error: "This technician is no longer active." }, { status: 404 });
     }
 

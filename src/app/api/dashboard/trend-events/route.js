@@ -36,7 +36,7 @@ export async function GET(request) {
         date: { gte: start, lte: end },
         ...(field ? { [field]: { gt: 0 } } : { workStatus: "CALLED_OUT" }),
         ...(technicianId ? { technicianId } : {}),
-        technician: { role: "TECHNICIAN", status: "ACTIVE", ...(departmentId ? { departmentId } : {}) },
+        technician: { role: { in: ["TECHNICIAN", "ADMIN"] }, status: "ACTIVE", OR: [{ role: "TECHNICIAN" }, { departmentId: { not: null } }], ...(departmentId ? { departmentId } : {}) },
       },
       orderBy: { date: "asc" },
       select: { technicianId: true, date: true, ...(field ? { [field]: true } : {}) },

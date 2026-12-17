@@ -6,7 +6,7 @@ import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 import TechnicianCard from "@/components/dashboard/technician-card";
 import TotalsAccordion from "@/components/dashboard/totals-accordion";
 import DateNavigation, { useToday } from "@/components/ui/date-navigation";
-import { hoursUrl, invalidateHours } from "@/lib/hours/client-cache";
+import { hoursUrl, invalidateHours, updateHoursOptimistically } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
 import { getEfficiency, hourRows } from "@/lib/hours/totals";
 
@@ -58,7 +58,7 @@ export default function DashboardHours({ groupsPromise }) {
   const hours = useHours(url);
 
   return (
-    <div className="flex w-full max-w-[42rem] flex-col gap-3 lg:mx-auto">
+    <div className="flex w-full [--page-content-width:42rem] flex-col gap-3 viewport-centered">
       <DateNavigation value={date} onChange={setSelected} />
       <Suspense fallback={<PageLoadingDiamond label="Loading dashboard hours" />}>
         <DashboardRoster key={date} date={date} url={url} hours={hours} groupsPromise={groupsPromise} />
@@ -71,16 +71,30 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
   const groups = use(groupsPromise);
 
   async function saveEntry(technicianId, fields) {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...fields, technicianId, date }),
-    });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || !result?.entry) {
-      throw new Error(result?.error ?? "Unable to save technician hours. Try again.");
+    const optimisticEntry = {
+      ...Object.fromEntries(Object.entries(fields).filter(([key]) => key.startsWith("hours")).map(([key, value]) => [key, value === "" ? null : Number(value)])),
+      workStatus: fields.workStatus,
+      notes: fields.notes?.trim() || null,
+      savedAt: new Date().toISOString(),
+      savedByName: "You",
+      wasUpdated: Boolean(entries?.[technicianId]),
+    };
+    const rollback = updateHoursOptimistically(url, technicianId, optimisticEntry);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...fields, technicianId, date }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.entry) {
+        throw new Error(result?.error ?? "Unable to save technician hours. Try again.");
+      }
+      invalidateHours(url, technicianId, result.entry);
+    } catch (error) {
+      rollback();
+      throw error;
     }
-    invalidateHours(url, technicianId, result.entry);
   }
 
   if (!entries && !failed) return <PageLoadingDiamond label="Loading dashboard hours" />;
@@ -100,8 +114,8 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
           </button>
         </div>
       )}
-      {entries && groups.map(({ id, name, users }, index) => (
-        <section key={id} aria-labelledby={id + "-heading"} className={index === 0 ? "mt-7" : "mt-12 md:mt-16"}>
+      {entries && groups.map(({ id, name, users }) => (
+        <section key={id} aria-labelledby={id + "-heading"} className="mt-12 md:mt-16">
           <h2 id={id + "-heading"} className="mb-4 px-4 text-lg font-semibold uppercase">
             {id === "unassigned" || /\b(?:Dept\.?|Department)$/i.test(name) ? name : name + " Dept."}
           </h2>

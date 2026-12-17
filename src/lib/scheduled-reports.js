@@ -1,6 +1,6 @@
-export const defaultReportTimezone = "America/Phoenix";
-export const reportTimezones = [defaultReportTimezone, ...Intl.supportedValuesOf("timeZone")
-  .filter((zone) => zone.startsWith("America/") && zone !== defaultReportTimezone)];
+// Phoenix and California share the same clock time for scheduled reports.
+export const defaultReportTimezone = "America/Los_Angeles";
+export const reportTimezones = [defaultReportTimezone];
 
 export function resolveReportTimezone(zone) {
   return reportTimezones.includes(zone) ? zone : defaultReportTimezone;

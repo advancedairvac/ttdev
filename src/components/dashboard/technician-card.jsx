@@ -8,7 +8,7 @@ import { hourRows, formatHours, getEfficiency } from "@/lib/hours/totals";
 const saveTimeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 
 function hasEntryChanges(fields, entry) {
-  return fields.workStatus !== entry.workStatus ||
+  return fields.workStatus !== (entry.workStatus ?? "NO_DATA_RECEIVED") ||
     (fields.notes.trim() ? fields.notes : "") !== (entry.notes ?? "") ||
     hourRows.some(([key]) => (fields[key] === "" ? null : Number(fields[key])) !== (entry[key] ?? null));
 }
@@ -36,7 +36,7 @@ export default function TechnicianCard({ technician, entry: savedEntry, accordio
   const { name, title } = technician;
   const hoursProduced = entry.hoursProduced ?? 0;
   const hoursWorked = entry.hoursWorked ?? 0;
-  const canSubmit = !savedEntry || (draft !== null && hasEntryChanges(draft, entry));
+  const canSubmit = draft !== null && hasEntryChanges(draft, entry);
 
   function handleFormChange(event) {
     setSaveError("");

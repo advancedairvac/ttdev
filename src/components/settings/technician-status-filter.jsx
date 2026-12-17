@@ -23,10 +23,10 @@ export default function TechnicianStatusFilter({ value, options }) {
         value={selected}
         onChange={(event) => {
           const status = event.target.value;
-          const path = "/dashboard/settings/technicians";
+          const path = "/dashboard/settings/user-management";
           startTransition(() => {
             setSelected(status);
-            router.replace(status === "ACTIVE" ? path : `${path}?status=${encodeURIComponent(status)}`, { scroll: false });
+            router.replace(status === "ALL" ? path : `${path}?status=${encodeURIComponent(status)}`, { scroll: false });
           });
         }}
     >

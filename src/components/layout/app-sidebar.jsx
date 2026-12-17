@@ -109,12 +109,10 @@ export default function AppSidebar({
         <li key={item.label}>
           <a
             href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
             onClick={onNavigate}
             className={classes}
           >
-            {item.label}<span className="sr-only"> (opens in a new tab)</span>
+            {item.label}
           </a>
         </li>
       );
@@ -149,7 +147,7 @@ export default function AppSidebar({
           ? "relative w-[min(82vw,320px)]"
           : [
               "sticky top-0 hidden h-screen shrink-0",
-              "w-[clamp(240px,21.2vw,360px)]",
+              "w-[var(--dashboard-sidebar-width)]",
               "border-r border-neutral-200 md:flex",
             ].join(" "),
       ].join(" ")}

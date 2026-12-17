@@ -38,7 +38,7 @@ export default async function DiagnosticsPage() {
         items={[{ label: "Tech Tracker", href: "/dashboard" }]}
         currentPage="Diagnostics"
       />
-      <div className="max-w-[60rem] lg:mx-auto">
+      <div className="[--page-content-width:60rem] viewport-centered">
         <h1 className="text-[22px] font-semibold sm:text-[26px] lg:text-[28px]">
           Diagnostics
         </h1>
