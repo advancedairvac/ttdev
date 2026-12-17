@@ -127,7 +127,7 @@ function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Input id={`${formId}-time`} name="time" label="Reporting Time" type="time" floatLabel defaultValue={report.time}
           className="cursor-pointer" onClick={({ currentTarget }) => currentTarget.showPicker?.()} required showRequiredIndicator={false} />
-        <p className="flex min-h-[50px] items-center text-sm text-neutral-600" aria-label="Timezone">GMT-5</p>
+        <p className="flex min-h-[50px] items-center text-sm text-neutral-600" aria-label="Timezone">Pacific Time (US)</p>
       </div>
       {schedule === "Daily" && <fieldset className="min-w-0 border-t border-neutral-200 pt-2">
         <legend className="pr-2 text-xs font-semibold uppercase">Days</legend>

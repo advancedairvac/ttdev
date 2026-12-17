@@ -1,4 +1,4 @@
-// Phoenix and California share the same clock time for scheduled reports.
+// Pacific Time is used for scheduled reports and adjusts for daylight saving time.
 export const defaultReportTimezone = "America/Los_Angeles";
 export const reportTimezones = [defaultReportTimezone];
 
