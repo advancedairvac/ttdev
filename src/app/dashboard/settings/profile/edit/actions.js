@@ -7,6 +7,7 @@ import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { recordServerError } from "@/lib/server-diagnostics";
 import { readTechnicianFields } from "@/lib/technician-fields";
+import { sendAccountRecovery } from "@/lib/account-recovery-email";
 
 export async function updateProfile(_state, formData) {
   const user = await getAuthenticatedUser();
@@ -43,4 +44,22 @@ export async function updateProfile(_state, formData) {
 
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/settings");
+}
+
+export async function sendProfileResetLink() {
+  const user = await getAuthenticatedUser();
+  if (!user) redirect("/login");
+  const account = await prisma.user.findUnique({ where: { id: user.id }, select: { id: true, email: true, username: true, sessionVersion: true, passwordHash: true, role: true, status: true } });
+  if (!account?.email || !account.passwordHash || account.status !== "ACTIVE" || !["ADMIN", "DEVELOPER"].includes(account.role)) {
+    return { error: "Account recovery is not available for this account." };
+  }
+  try {
+    const usernameSent = await sendAccountRecovery(account, "username");
+    const passwordSent = await sendAccountRecovery(account, "password");
+    if (!usernameSent || !passwordSent) return { error: "Please wait a few minutes before requesting another reset email." };
+  } catch {
+    recordServerError("/dashboard/settings/profile/edit", "Profile recovery email could not be sent");
+    return { error: "Unable to send the reset email. Check email configuration and try again." };
+  }
+  return { success: "Reset instructions were sent to your registered email address." };
 }

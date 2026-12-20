@@ -4,7 +4,7 @@ import LoadingOverlay from "@/components/ui/loading-overlay";
 import Link from "@/components/ui/navigation-link";
 import { useActionState } from "react";
 
-import { updateProfile } from "@/app/dashboard/settings/profile/edit/actions";
+import { sendProfileResetLink, updateProfile } from "@/app/dashboard/settings/profile/edit/actions";
 import Input from "@/components/ui/input";
 
 const fields = [
@@ -15,6 +15,7 @@ const fields = [
 
 export default function ProfileForm({ initialValues }) {
   const [state, action, pending] = useActionState(updateProfile, {});
+  const [resetState, resetAction, resetPending] = useActionState(sendProfileResetLink, {});
   const values = state.values ?? initialValues;
 
   return (
@@ -29,9 +30,11 @@ export default function ProfileForm({ initialValues }) {
             {pending && <LoadingOverlay label="Saving profile" />}{pending ? "Saving…" : "Save changes"}
           </button>
           <Link href="/dashboard/settings" className="border border-black px-5 py-3 text-xs font-bold uppercase">Cancel</Link>
-          <button type="button" disabled className="cursor-not-allowed border border-neutral-300 px-5 py-3 text-xs font-bold uppercase text-neutral-600">
-            Reset Username / Password
+          <button type="submit" formAction={resetAction} disabled={pending || resetPending} className="border border-black px-5 py-3 text-xs font-bold uppercase disabled:opacity-50">
+            {resetPending ? "Sending reset email…" : "Reset Username / Password"}
           </button>
+          {resetState.error && <p role="alert" className="text-sm text-red-700">{resetState.error}</p>}
+          {resetState.success && <p role="status" className="text-sm text-green-700">{resetState.success}</p>}
         </div>
       </fieldset>
     </form>
