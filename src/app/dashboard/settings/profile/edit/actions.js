@@ -54,9 +54,8 @@ export async function sendProfileResetLink() {
     return { error: "Account recovery is not available for this account." };
   }
   try {
-    const usernameSent = await sendAccountRecovery(account, "username");
-    const passwordSent = await sendAccountRecovery(account, "password");
-    if (!usernameSent || !passwordSent) return { error: "Please wait a few minutes before requesting another reset email." };
+    const sent = await sendAccountRecovery(account, "credentials");
+    if (!sent) return { error: "Please wait a few minutes before requesting another reset email." };
   } catch {
     recordServerError("/dashboard/settings/profile/edit", "Profile recovery email could not be sent");
     return { error: "Unable to send the reset email. Check email configuration and try again." };

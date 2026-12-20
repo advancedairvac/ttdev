@@ -13,12 +13,13 @@ export async function sendAccountRecovery(user, kind, { includeUsername = false 
   const token = randomBytes(32).toString("hex");
   const tokenHash = hashToken(token);
   const now = new Date();
+  const isCredentials = kind === "credentials";
   const isPassword = kind === "password";
-  const body = isPassword
-    ? `Reset your Tech Tracker password using this link. It expires in one hour.\n\n${accountRecoveryUrl(token, "/reset-password")}\n\nIf you did not request this, you can ignore this email.`
-    : `You can sign in to Tech Tracker using ${user.username ? `the username ${user.username} or ` : ""}your registered email address, ${user.email}.`;
-
-  const message = includeUsername ? `Your Tech Tracker sign-in is ${user.username || user.email}.\n\n${body}` : body;
+  const body = isCredentials
+    ? `Your current username is ${user.username || "not set"}. Open this link to review or change your username and password. The link expires in one hour.\n\n${accountRecoveryUrl(token, "/reset-password")}\n\nIf you did not request this, you can ignore this email.`
+    : isPassword
+      ? `Reset your Tech Tracker password using this link. It expires in one hour.\n\n${accountRecoveryUrl(token, "/reset-password")}\n\nIf you did not request this, you can ignore this email.`
+      : `You can sign in to Tech Tracker using ${user.username ? `the username ${user.username} or ` : ""}your registered email address, ${user.email}.`;
 
   const reserved = await prisma.$executeRaw`
     INSERT INTO "AccountRecoveryRequest" ("userId", "kind", "tokenHash", "email", "sessionVersion", "requestedAt", "expiresAt")
@@ -37,7 +38,7 @@ export async function sendAccountRecovery(user, kind, { includeUsername = false 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [user.email], subject: isPassword ? "Reset your Tech Tracker password" : "Your Tech Tracker username", text: message }),
+    body: JSON.stringify({ from: from.includes("<") ? from : `Tech Tracker <${from}>`, to: [user.email], subject: isCredentials ? "Reset your Tech Tracker username and password" : isPassword ? "Reset your Tech Tracker password" : "Your Tech Tracker username", text: body }),
     signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) {

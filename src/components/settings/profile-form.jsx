@@ -31,7 +31,7 @@ export default function ProfileForm({ initialValues }) {
           </button>
           <Link href="/dashboard/settings" className="border border-black px-5 py-3 text-xs font-bold uppercase">Cancel</Link>
           <button type="submit" formAction={resetAction} disabled={pending || resetPending} className="border border-black px-5 py-3 text-xs font-bold uppercase disabled:opacity-50">
-            {resetPending ? "Sending reset email…" : "Reset Username / Password"}
+            {resetPending ? "Sending reset email…" : "Reset User/Pass"}
           </button>
           {resetState.error && <p role="alert" className="text-sm text-red-700">{resetState.error}</p>}
           {resetState.success && <p role="status" className="text-sm text-green-700">{resetState.success}</p>}

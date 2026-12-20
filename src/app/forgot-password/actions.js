@@ -40,7 +40,7 @@ export async function requestAccountRecovery(kind, _state, formData) {
 }
 
 export async function resetPassword(_state, formData) {
-  return setPassword(formData, "password");
+  return setPassword(formData, formData.get("credentials") === "true" ? "credentials" : "password");
 }
 
 export async function acceptTechnicianInvite(_state, formData) {
@@ -52,14 +52,16 @@ async function setPassword(formData, kind) {
   const token = formData.get("token");
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirmPassword") ?? "");
-  if (password.length < 12 || Buffer.byteLength(password, "utf8") > 72) {
-    return { error: "Use at least 12 characters and no more than 72 UTF-8 bytes." };
+  if (password.length < 4 || Buffer.byteLength(password, "utf8") > 72) {
+    return { error: "Use at least 4 characters and no more than 72 UTF-8 bytes." };
   }
+  const username = String(formData.get("username") ?? "").trim();
+  if (kind === "credentials" && username.length > 100) return { error: "Username must be 100 characters or fewer." };
   if (password !== confirm) return { error: "The passwords do not match." };
 
   const invalid = { error: "This reset link is invalid, expired, or already used." };
   try {
-    if (!(await isValidAccountLink(token, kind))) return invalid;
+    if (!(await isValidAccountLink(token, kind === "credentials" ? "credentials" : kind))) return invalid;
     const passwordHash = await bcrypt.hash(password, 12);
     const changed = await prisma.$transaction(async (tx) => {
       const [request] = await tx.$queryRaw`
@@ -68,15 +70,21 @@ async function setPassword(formData, kind) {
         RETURNING "userId", "email", "sessionVersion"
       `;
       if (!request) return false;
+      if (kind === "credentials" && username) {
+        const taken = await tx.user.findFirst({ where: { id: { not: request.userId }, OR: [
+          { username: { equals: username, mode: "insensitive" } }, { email: { equals: username, mode: "insensitive" } },
+        ] }, select: { id: true } });
+        if (taken) return "username";
+      }
       const updated = await tx.user.updateMany({
         where: { id: request.userId, email: request.email, sessionVersion: request.sessionVersion,
           ...(invite ? { role: "ADMIN", status: "INVITED", passwordHash: null }
             : { role: { in: ["ADMIN", "DEVELOPER"] }, status: "ACTIVE", passwordHash: { not: null } }) },
-        data: { passwordHash, sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
+        data: { passwordHash, ...(kind === "credentials" ? { username: String(formData.get("username") ?? "").trim() || null } : {}), sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
       });
       return updated.count === 1;
     });
-    return changed ? { success: true } : invalid;
+    return changed === true ? { success: true } : changed === "username" ? { error: "That username is already in use." } : invalid;
   } catch {
     recordServerError("/reset-password", "Password reset could not be completed.");
     return { error: "Unable to reset your password right now. Try again." };

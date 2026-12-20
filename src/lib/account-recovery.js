@@ -25,8 +25,20 @@ export async function isValidAccountLink(token, kind) {
     WHERE r."tokenHash" = ${hashToken(token)} AND r."kind" = ${kind}
       AND r."expiresAt" > ${new Date()} AND u."email" = r."email"
       AND u."sessionVersion" = r."sessionVersion"
-      AND ((r."kind" = 'password' AND u."status" = 'ACTIVE' AND u."role" IN ('ADMIN', 'DEVELOPER') AND u."passwordHash" IS NOT NULL)
+      AND ((r."kind" IN ('password', 'credentials') AND u."status" = 'ACTIVE' AND u."role" IN ('ADMIN', 'DEVELOPER') AND u."passwordHash" IS NOT NULL)
         OR (r."kind" = 'invite' AND u."status" = 'INVITED' AND u."role" = 'ADMIN' AND u."passwordHash" IS NULL))
   `;
   return Boolean(request);
+}
+
+export async function recoveryUsername(token) {
+  if (!isRecoveryToken(token)) return null;
+  const [row] = await prisma.$queryRaw`
+    SELECT u."username" FROM "AccountRecoveryRequest" r JOIN "User" u ON u."id" = r."userId"
+    WHERE r."tokenHash" = ${hashToken(token)} AND r."kind" = 'credentials'
+      AND r."expiresAt" > ${new Date()} AND u."email" = r."email"
+      AND u."sessionVersion" = r."sessionVersion" AND u."status" = 'ACTIVE'
+      AND u."role" IN ('ADMIN', 'DEVELOPER') AND u."passwordHash" IS NOT NULL
+  `;
+  return row?.username ?? "";
 }

@@ -26,11 +26,11 @@ export function RecoveryRequestForm({ kind }) {
   );
 }
 
-export function ResetPasswordForm({ token, invite = false }) {
+export function ResetPasswordForm({ token, invite = false, credentials = false, initialUsername = "" }) {
   const [state, action, pending] = useActionState(invite ? acceptTechnicianInvite : resetPassword, {});
   if (state.success) return (
     <div className="mt-6">
-      <p role="status" className="text-sm text-neutral-700">{invite ? "Your admin account is ready. Log in with your email and password." : "Your password has been updated. You can now log in."}</p>
+      <p role="status" className="text-sm text-neutral-700">{invite ? "Your admin account is ready. Log in with your email and password." : credentials ? "Your username and password have been updated. You can now log in." : "Your password has been updated. You can now log in."}</p>
       <Link href="/login" className={button}>Return to Login</Link>
     </div>
   );
@@ -38,11 +38,13 @@ export function ResetPasswordForm({ token, invite = false }) {
   return (
     <form action={action} className="mt-6 flex w-full flex-col gap-[7px]">
       <input type="hidden" name="token" value={token} />
+      {credentials && <input type="hidden" name="credentials" value="true" />}
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      {credentials && <Input variant="plain" name="username" aria-label="Username" placeholder="username" autoComplete="username" defaultValue={initialUsername} maxLength={100} className={field} />}
       <Input variant="plain" name="password" type="password" aria-label="New password"
-        placeholder="new password" autoComplete="new-password" required minLength={12} maxLength={72} className={field} />
+        placeholder="new password" autoComplete="new-password" required minLength={4} maxLength={72} className={field} />
       <Input variant="plain" name="confirmPassword" type="password" aria-label="Confirm new password"
-        placeholder="confirm new password" autoComplete="new-password" required minLength={12} maxLength={72} className={field} />
+        placeholder="confirm new password" autoComplete="new-password" required minLength={4} maxLength={72} className={field} />
       <button type="submit" disabled={pending} className={button}>{pending ? "Saving…" : invite ? "Activate Account" : "Update Password"}</button>
     </form>
   );
