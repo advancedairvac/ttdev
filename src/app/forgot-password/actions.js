@@ -6,6 +6,7 @@ import { hashToken, isValidAccountLink } from "@/lib/account-recovery";
 import { sendAccountRecovery } from "@/lib/account-recovery-email";
 import { prisma } from "@/lib/prisma";
 import { recordServerError } from "@/lib/server-diagnostics";
+import { destroySession } from "@/lib/auth";
 
 const genericResponse = { message: "If an active account matches, recovery instructions will be sent to its registered email address." };
 const route = "/forgot-password";
@@ -84,7 +85,9 @@ async function setPassword(formData, kind) {
       });
       return updated.count === 1;
     });
-    return changed === true ? { success: true } : changed === "username" ? { error: "That username is already in use." } : invalid;
+    if (changed !== true) return changed === "username" ? { error: "That username is already in use." } : invalid;
+    if (!invite) await destroySession();
+    return { success: true };
   } catch {
     recordServerError("/reset-password", "Password reset could not be completed.");
     return { error: "Unable to reset your password right now. Try again." };
