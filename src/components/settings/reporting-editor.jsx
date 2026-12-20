@@ -4,7 +4,7 @@ import LoadingOverlay from "@/components/ui/loading-overlay";
 import Link from "@/components/ui/navigation-link";
 import { useId, useRef, useState } from "react";
 
-import { saveScheduledReport } from "@/app/dashboard/settings/reporting/actions";
+import { deleteScheduledReport, saveScheduledReport } from "@/app/dashboard/settings/reporting/actions";
 import Input from "@/components/ui/input";
 import { defaultReportTimezone, reportFrequencies as frequencies, reportWeekdays as weekdays } from "@/lib/scheduled-reports";
 const buttonClass = "inline-flex min-h-11 cursor-pointer items-center justify-center border border-black px-4 text-xs font-semibold uppercase tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -64,7 +64,7 @@ function getNextSend(report) {
   return "No upcoming send";
 }
 
-function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
+function ReportForm({ report = emptyReport, saving, onSave, onCancel, onDelete, deleting }) {
   const formId = useId();
   const [error, setError] = useState("");
   const [subject, setSubject] = useState(report.subject ?? "");
@@ -170,6 +170,7 @@ function ReportForm({ report = emptyReport, saving, onSave, onCancel }) {
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={saving} className={`${buttonClass} bg-black text-white disabled:opacity-50`}>{saving && <LoadingOverlay label="Saving report" />}{saving ? "Saving…" : "Save"}</button>
         <button type="button" disabled={saving} className={buttonClass} onClick={onCancel}>Cancel</button>
+        {onDelete && <button type="button" disabled={saving} className={`${buttonClass} border-red-700 text-red-700 disabled:opacity-50`} onClick={onDelete}>{deleting ? "Deleting…" : "Delete Report"}</button>}
       </div>
     </form>
   );
@@ -179,6 +180,7 @@ export default function ReportingEditor({ reports }) {
   const [open, setOpen] = useState(null);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const newPanel = useId();
 
   function toggle(id) {
@@ -199,6 +201,22 @@ export default function ReportingEditor({ reports }) {
       return { error: "Unable to save the report. Try again." };
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function removeReport(report) {
+    if (deleting || !window.confirm(`Delete “${report.name}” and its saved recipients?`)) return;
+    setDeleting(true);
+    setMessage("");
+    try {
+      const result = await deleteScheduledReport(report.id);
+      if (result.success) {
+        setOpen(null);
+        setMessage(`“${report.name}” was deleted.`);
+        window.location.reload();
+      } else setMessage(result.error);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -232,7 +250,8 @@ export default function ReportingEditor({ reports }) {
             </h2>
             {open === report.id && (
               <div id={report.id}>
-                <ReportForm report={report} saving={saving} onSave={(values) => save(values, report.id)} onCancel={() => setOpen(null)} />
+                <ReportForm report={report} saving={saving || deleting} onSave={(values) => save(values, report.id)} onCancel={() => setOpen(null)}
+                  onDelete={() => removeReport(report)} deleting={deleting} />
               </div>
             )}
           </section>

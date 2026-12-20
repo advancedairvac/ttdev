@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.ts";
 
@@ -5,6 +6,7 @@ const CACHE_TTL = 15 * 60_000;
 const READS = new Set(["findMany", "findFirst", "findFirstOrThrow", "count", "aggregate", "groupBy"]);
 const WRITES = new Set(["create", "createMany", "createManyAndReturn", "update", "updateMany", "updateManyAndReturn", "upsert", "delete", "deleteMany"]);
 const globalCache = globalThis.techTrackerDatabaseCache ??= { values: new Map(), active: new Map() };
+const transactionContext = new AsyncLocalStorage();
 
 function serialize(value) {
   if (value instanceof Date) return `date:${value.toISOString()}`;
@@ -37,7 +39,11 @@ function wrapClient(client) {
         const transaction = target.$transaction.bind(target);
         return async (...args) => {
           clearDatabaseCache();
-          try { return await transaction(...args); }
+          try {
+            if (Array.isArray(args[0])) return await transaction(...args);
+            const [callback, ...options] = args;
+            return await transaction((tx) => transactionContext.run(true, () => callback(wrapClient(tx))), ...options);
+          }
           finally { clearDatabaseCache(); }
         };
       }
@@ -52,6 +58,7 @@ function wrapClient(client) {
           if (typeof fn !== "function") return fn;
           const name = String(operation);
           if (READS.has(name)) return (args = {}) => {
+            if (transactionContext.getStore()) return fn.call(model, args);
             const isLiveUserLookup = String(property) === "user" &&
               (["findUnique", "findUniqueOrThrow", "findFirst", "findFirstOrThrow"].includes(name) || Boolean(args.select?.passwordHash));
             if (isLiveUserLookup) return fn.call(model, args);

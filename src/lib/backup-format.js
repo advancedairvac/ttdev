@@ -4,7 +4,6 @@ export const maxBackupBytes = 20 * 1024 * 1024;
 
 export const backupSections = [
   ["departments", "Departments"],
-  ["users", "Users"],
   ["dailyHours", "Daily hours"],
   ["reports", "Reporting schedules"],
   ["recipients", "Report recipients"],
@@ -13,7 +12,6 @@ export const backupSections = [
 
 const rowKey = {
   departments: ({ id }) => id,
-  users: ({ id }) => id,
   dailyHours: ({ technicianId, date }) => JSON.stringify([technicianId, date]),
   reports: ({ id }) => id,
   recipients: ({ reportId, userId }) => JSON.stringify([reportId, userId]),
@@ -40,10 +38,6 @@ const timezone = (value) => {
 
 const validRow = {
   departments: (r) => [r.id, r.name, r.nameKey].every(string),
-  users: (r) => string(r.id) && string(r.name) && (email(r.email) || (r.role === "TECHNICIAN" && r.email === null)) && nullableText(r.title) &&
-    nullableText(r.username) && (r.departmentId === null || string(r.departmentId)) &&
-    ["ADMIN", "TECHNICIAN", "DEVELOPER"].includes(r.role) &&
-    ["ACTIVE", "INVITED", "TERMINATED", "LEAVE"].includes(r.status),
   dailyHours: (r) => string(r.technicianId) && isoDate(r.date) && r.date.endsWith("T00:00:00.000Z") &&
     [r.hoursProduced, r.hoursWorked, r.emergencyHours, r.warrantyHours, r.overtimeHours].every(hours) &&
     ["NO_DATA_RECEIVED", "WORKED", "CALLED_OUT"].includes(r.workStatus) &&
@@ -83,7 +77,7 @@ export function previewBackup(incoming, current) {
   const incomingKeys = Object.fromEntries(backupSections.map(([section]) =>
     [section, new Set(incoming[section].map(rowKey[section]))]));
   const owners = Object.fromEntries([
-    ["departmentName", ["departments", "nameKey"]], ["email", ["users", "email"]], ["username", ["users", "username"]],
+    ["departmentName", ["departments", "nameKey"]],
   ].map(([key, [section, field]]) => {
     const result = new Map();
     for (const row of [...current[section], ...incoming[section]]) {
@@ -96,11 +90,9 @@ export function previewBackup(incoming, current) {
   const clashes = (field, value) => (owners[field].get(value)?.size ?? 0) > 1;
   const conflicts = {
     departments: (r) => clashes("departmentName", r.nameKey),
-    users: (r) => clashes("email", r.email) || clashes("username", r.username) ||
-      (r.departmentId !== null && !exists("departments", r.departmentId)),
-    dailyHours: (r) => !exists("users", r.technicianId),
+    dailyHours: (r) => !current.users.some((user) => user.id === r.technicianId),
     reports: () => false,
-    recipients: (r) => !exists("reports", r.reportId) || !exists("users", r.userId),
+    recipients: (r) => !exists("reports", r.reportId) || !current.users.some((user) => user.id === r.userId),
     customRecipients: (r) => !exists("reports", r.reportId),
   };
 

@@ -70,3 +70,18 @@ export async function saveScheduledReport(values, id = null) {
   revalidatePath(path);
   return { success: true };
 }
+
+export async function deleteScheduledReport(id) {
+  const user = await getAuthenticatedUser();
+  if (user?.role !== "ADMIN") return { error: "Only an Admin can delete reports." };
+  if (typeof id !== "string" || !id.trim()) return { error: "Invalid report." };
+  try {
+    await prisma.scheduledReport.delete({ where: { id } });
+  } catch (error) {
+    if (error?.code === "P2025") return { error: "This report is no longer available." };
+    recordServerError(path, "Scheduled report could not be deleted");
+    return { error: "Unable to delete the report. Try again." };
+  }
+  revalidatePath(path);
+  return { success: true };
+}

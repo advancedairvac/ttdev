@@ -15,6 +15,9 @@ export default function BackupTools() {
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
+  const [restoreMode, setRestoreMode] = useState("empty-only");
+  const [restoring, setRestoring] = useState(false);
+  const [restoreMessage, setRestoreMessage] = useState("");
 
   async function downloadBackup() {
     if (downloading) return;
@@ -56,6 +59,25 @@ export default function BackupTools() {
       setError(failure instanceof SyntaxError ? "Unable to preview the backup." : failure.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function restoreBackup() {
+    if (!file || !preview || restoring) return;
+    setRestoring(true);
+    setError("");
+    setRestoreMessage("");
+    try {
+      const backup = JSON.parse(await file.text());
+      const response = await fetch(endpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ backup, mode: restoreMode }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Restore failed.");
+      setRestoreMessage(restoreMode === "overwrite" ? "Backup restored. Existing tracked data was replaced." : "Backup restored. Existing records were left unchanged.");
+      setPreview(null);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setRestoring(false);
     }
   }
 
@@ -118,9 +140,17 @@ export default function BackupTools() {
                 </tbody>
               </table>
             </div>
-            <p className="text-sm text-neutral-600">Restore confirmation is currently unavailable. Preview leaves database records untouched.</p>
+            <label className="block text-sm">Restore mode
+              <select value={restoreMode} onChange={(event) => setRestoreMode(event.target.value)} className="ml-3 border border-neutral-300 p-2">
+                <option value="empty-only">Fill empty records only</option>
+                <option value="overwrite">Overwrite tracked data</option>
+              </select>
+            </label>
+            <p className="text-sm text-neutral-600">{restoreMode === "overwrite" ? "This replaces departments, users, hours, and reporting settings from the backup." : "This adds missing records and leaves existing records unchanged."}</p>
+            <button type="button" disabled={restoring} onClick={restoreBackup} className={primary}>{restoring ? "Restoring…" : "Restore backup"}</button>
           </div>
         )}
+        {restoreMessage && <p role="status" className="text-sm text-green-700">{restoreMessage}</p>}
       </section>
     </div>
   );
