@@ -113,10 +113,15 @@ export async function sendAdminInvite(id) {
     const apiKey = process.env.RESEND_API_KEY;
     if (!from || !apiKey) return { error: "Configure the Resend sender and API key." };
     const user = await prisma.user.findUnique({
-      where: { id, role: "ADMIN", status: "INVITED", passwordHash: null, email: { not: null } },
-      select: { id: true, email: true, sessionVersion: true },
+      where: { id },
+      select: { id: true, email: true, sessionVersion: true, role: true, status: true, passwordHash: true },
     });
-    if (!user) return { error: "Save the pending admin account before sending an invite." };
+    if (!user?.email) return { error: "This account has no email address. Save an email before sending an invite." };
+    if (user.role !== "ADMIN") return { error: "Invites can only be sent to Admin accounts." };
+    if (user.status !== "INVITED" || user.passwordHash !== null) {
+      await prisma.user.update({ where: { id }, data: { status: "INVITED", passwordHash: null, sessionVersion: { increment: 1 } } });
+      user.sessionVersion += 1;
+    }
     const token = randomBytes(32).toString("hex");
     const url = accountRecoveryUrl(token, "/accept-invite");
     const tokenHash = hashToken(token);
@@ -126,7 +131,7 @@ export async function sendAdminInvite(id) {
       SELECT "id", 'invite', ${tokenHash}, "email", "sessionVersion", ${now}, ${new Date(+now + 86_400_000)}
       FROM "User"
       WHERE "id" = ${user.id} AND "email" = ${user.email} AND "sessionVersion" = ${user.sessionVersion}
-        AND "role" = 'ADMIN' AND "status" = 'INVITED' AND "passwordHash" IS NULL
+        AND "role" = 'ADMIN'
       FOR UPDATE
       ON CONFLICT ("userId", "kind") DO UPDATE
       SET "tokenHash" = EXCLUDED."tokenHash", "email" = EXCLUDED."email",
@@ -139,7 +144,7 @@ export async function sendAdminInvite(id) {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from, to: [user.email], subject: "Your Tech Tracker admin invitation",
+        from: from.includes("<") ? from : `Tech Tracker <${from}>`, to: [user.email], subject: "Your Tech Tracker admin invitation",
         text: `You've been invited to Tech Tracker as an admin. Set your password using this link within 24 hours:\n\n${url}\n\nThen sign in with your email address and password.`,
       }),
       signal: AbortSignal.timeout(8_000),
@@ -149,7 +154,8 @@ export async function sendAdminInvite(id) {
       throw new Error("Resend rejected the invitation.");
     }
     return { success: "Admin invitation sent." };
-  } catch {
+  } catch (error) {
+    console.error("[account-invite] Send failed", error);
     recordServerError(listPath, "Admin invitation could not be sent");
     return { error: "Unable to confirm the invite email. Try again shortly." };
   }

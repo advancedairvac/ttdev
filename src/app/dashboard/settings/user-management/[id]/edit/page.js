@@ -28,7 +28,11 @@ export default async function EditTechnicianPage({ params }) {
 
   return (
     <div className="pb-8">
-      <Breadcrumbs items={[{ label: "Tech Tracker", href: "/dashboard" }]} currentPage={metadata.title} />
+      <Breadcrumbs items={[
+        { label: "Tech Tracker", href: "/dashboard" },
+        { label: "Settings", href: "/dashboard/settings" },
+        { label: "User Management", href: "/dashboard/settings/user-management" },
+      ]} currentPage={technician.name} />
       <h1 className="sr-only">{metadata.title}</h1>
       <div className="[--page-content-width:700px] viewport-centered">
         <TechnicianForm
