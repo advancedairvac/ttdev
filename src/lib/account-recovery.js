@@ -6,8 +6,9 @@ export const hashToken = (token) => createHash("sha256").update(token).digest("h
 export const isRecoveryToken = (token) => typeof token === "string" && /^[a-f0-9]{64}$/.test(token);
 
 export function accountRecoveryUrl(token, path) {
-  const origin = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL ||
-    (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
+  const origin = process.env.NODE_ENV === "development"
+    ? process.env.APP_URL || "http://localhost:3000"
+    : "https://advancedtechtracker.com";
   const url = new URL(path, origin);
   if (url.protocol !== "https:" && !(url.protocol === "http:" &&
       process.env.NODE_ENV === "development" && ["localhost", "127.0.0.1"].includes(url.hostname))) {

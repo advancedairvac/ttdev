@@ -15,7 +15,7 @@ export default function AccountRecoveryPage({ title, heading, description, child
             </p>
             <div className="mt-16 w-full sm:mt-20 lg:mt-24">
               <h1 className="text-lg font-semibold">{heading}</h1>
-              <p className="mt-2 text-sm leading-6 text-neutral-600">{description}</p>
+              {description && <p className="mt-2 text-sm leading-6 text-neutral-600">{description}</p>}
               {children}
               <Link href="/login" className="mt-5 inline-block text-sm underline underline-offset-2 hover:text-neutral-600">
                 Return to login
