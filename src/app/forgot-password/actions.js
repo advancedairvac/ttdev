@@ -78,7 +78,7 @@ async function setPassword(formData, kind) {
         if (taken) return "username";
       }
       const updated = await tx.user.updateMany({
-        where: { id: request.userId, email: request.email, sessionVersion: request.sessionVersion,
+        where: { id: request.userId, email: request.email,
           ...(invite ? { role: "ADMIN", status: "INVITED", passwordHash: null }
             : { role: { in: ["ADMIN", "DEVELOPER"] }, status: "ACTIVE", passwordHash: { not: null } }) },
         data: { passwordHash, ...(kind === "credentials" ? { username: String(formData.get("username") ?? "").trim() || null } : {}), sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
