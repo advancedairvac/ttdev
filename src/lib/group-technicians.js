@@ -22,5 +22,9 @@ export function groupTechnicians(technicians) {
     first.name.localeCompare(second.name),
   );
   if (unassigned.length) departments.push({ id: "unassigned", name: "Unassigned", technicians: unassigned });
-  return departments;
+  return departments.map((department) => ({
+    ...department,
+    technicians: department.technicians.toSorted((first, second) =>
+      first.name.localeCompare(second.name, undefined, { sensitivity: "base" })),
+  }));
 }

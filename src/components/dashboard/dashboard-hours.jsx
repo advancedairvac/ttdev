@@ -18,7 +18,8 @@ function rankTechnicians(users, entries) {
     return getEfficiency(entry?.hoursProduced, entry?.hoursWorked) ?? -1;
   };
 
-  return users.toSorted((first, second) => efficiencyFor(second) - efficiencyFor(first));
+  return users.toSorted((first, second) => efficiencyFor(second) - efficiencyFor(first) ||
+    first.name.localeCompare(second.name, undefined, { sensitivity: "base" }));
 }
 
 function getHoursTotals(entries, groups) {
