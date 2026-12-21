@@ -167,7 +167,7 @@ export async function sendTechnicianRecovery(id) {
   if (admin.role !== "ADMIN") return { error: "Only an administrator can send account recovery emails." };
 
   try {
-    const account = await prisma.user.findUnique({
+    const account = await prisma.user.findFirst({
       where: { id, role: "ADMIN", status: "ACTIVE", email: { not: null }, passwordHash: { not: null } },
       select: { id: true, email: true, username: true, sessionVersion: true },
     });
@@ -175,7 +175,8 @@ export async function sendTechnicianRecovery(id) {
     const sent = await sendAccountRecovery(account, "password", { includeUsername: true });
     return sent ? { success: "Sign-in details and a password reset link were sent to this account’s email." }
       : { error: "A link was recently requested. Wait five minutes before sending another." };
-  } catch {
+  } catch (error) {
+    console.error("[account-recovery] Send failed", error);
     recordServerError(listPath, "Account recovery email could not be sent");
     return { error: "Unable to confirm the recovery email. Try again shortly." };
   }
