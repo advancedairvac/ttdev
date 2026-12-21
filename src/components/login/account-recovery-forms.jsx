@@ -20,7 +20,7 @@ export function RecoveryRequestForm({ kind }) {
         aria-label={label} placeholder={label.toLowerCase()} autoComplete={kind === "username" ? "email" : "username"}
         required maxLength={254} className={field} />
       <button type="submit" disabled={pending} className={button}>
-        {pending ? "Sending…" : kind === "username" ? "Send Username" : "Send Reset Link"}
+        {pending ? "Sending…" : "Send"}
       </button>
     </form>
   );

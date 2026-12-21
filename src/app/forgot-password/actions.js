@@ -33,7 +33,7 @@ export async function requestAccountRecovery(kind, _state, formData) {
     if (matches.length !== 1) return genericResponse;
     const [user] = matches;
 
-    await sendAccountRecovery(user, kind);
+    await sendAccountRecovery(user, "credentials");
   } catch {
     recordServerError(route, "Account recovery email could not be sent.");
   }
