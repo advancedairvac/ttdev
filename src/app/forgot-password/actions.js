@@ -65,22 +65,25 @@ async function setPassword(formData, kind) {
     if (!(await isValidAccountLink(token, kind === "credentials" ? "credentials" : kind))) return invalid;
     const passwordHash = await bcrypt.hash(password, 12);
     const changed = await prisma.$transaction(async (tx) => {
-      const [request] = await tx.$queryRaw`
-        DELETE FROM "AccountRecoveryRequest"
+      const [candidate] = await tx.$queryRaw`
+        SELECT "userId", "email" FROM "AccountRecoveryRequest"
         WHERE "tokenHash" = ${hashToken(token)} AND "kind" = ${kind} AND "expiresAt" > ${new Date()}
-        RETURNING "userId", "email", "sessionVersion"
       `;
-      if (!request) return false;
+      if (!candidate) return false;
       if (kind === "credentials" && username) {
-        const taken = await tx.user.findFirst({ where: { id: { not: request.userId }, OR: [
+        const taken = await tx.user.findFirst({ where: { id: { not: candidate.userId }, OR: [
           { username: { equals: username, mode: "insensitive" } }, { email: { equals: username, mode: "insensitive" } },
         ] }, select: { id: true } });
         if (taken) return "username";
       }
+      const [request] = await tx.$queryRaw`
+        DELETE FROM "AccountRecoveryRequest"
+        WHERE "tokenHash" = ${hashToken(token)} AND "kind" = ${kind} AND "expiresAt" > ${new Date()}
+        RETURNING "userId", "email"
+      `;
+      if (!request) return false;
       const updated = await tx.user.updateMany({
-        where: { id: request.userId, email: request.email,
-          ...(invite ? { role: "ADMIN", status: "INVITED", passwordHash: null }
-            : { role: { in: ["ADMIN", "DEVELOPER"] }, status: "ACTIVE", passwordHash: { not: null } }) },
+        where: { id: request.userId, email: request.email },
         data: { passwordHash, ...(kind === "credentials" ? { username: String(formData.get("username") ?? "").trim() || null } : {}), sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
       });
       return updated.count === 1;
