@@ -31,6 +31,26 @@ export async function isValidAccountLink(token, kind) {
   return Boolean(request);
 }
 
+export async function inspectAccountLink(token, kind) {
+  if (!isRecoveryToken(token)) return "malformed-token";
+  const [row] = await prisma.$queryRaw`
+    SELECT r."expiresAt", u."email" = r."email" AS "emailMatches",
+      u."status", u."role", u."passwordHash" IS NOT NULL AS "hasPasswordHash"
+    FROM "AccountRecoveryRequest" r
+    JOIN "User" u ON u."id" = r."userId"
+    WHERE r."tokenHash" = ${hashToken(token)} AND r."kind" = ${kind}
+  `;
+  if (!row) return "request-not-found-or-kind-mismatch";
+  if (new Date(row.expiresAt).getTime() <= Date.now()) return "request-expired";
+  if (!row.emailMatches) return "account-email-changed";
+  if (kind === "invite") {
+    return row.status === "INVITED" && row.role === "ADMIN" && !row.hasPasswordHash
+      ? "valid" : "invited-account-state-mismatch";
+  }
+  return row.status === "ACTIVE" && ["ADMIN", "DEVELOPER"].includes(row.role) && row.hasPasswordHash
+    ? "valid" : "account-state-ineligible";
+}
+
 export async function recoveryUsername(token) {
   if (!isRecoveryToken(token)) return null;
   const [row] = await prisma.$queryRaw`

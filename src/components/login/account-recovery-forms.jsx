@@ -52,3 +52,10 @@ export function ResetPasswordForm({ token, invite = false, credentials = false, 
     </form>
   );
 }
+
+export function ResetLinkDiagnostic({ reason }) {
+  useEffect(() => {
+    console.error("[account-recovery] Link validation diagnostic", reason);
+  }, [reason]);
+  return null;
+}
