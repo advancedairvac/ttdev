@@ -13,12 +13,14 @@ export function RecoveryRequestForm({ kind }) {
   const [state, action, pending] = useActionState(requestAccountRecovery.bind(null, kind), {});
   const label = kind === "username" ? "Email address" : "Email address or username";
 
+  if (state.success) return <p role="status" className="mt-6 text-sm leading-6 text-neutral-700">{state.success}</p>;
+
   return (
     <form action={action} className="mt-6 flex w-full flex-col gap-[7px]">
-      {state.message && <p role="status" className="text-sm leading-6 text-neutral-700">{state.message}</p>}
       <Input variant="plain" name="identifier" type={kind === "username" ? "email" : "text"}
         aria-label={label} placeholder={label.toLowerCase()} autoComplete={kind === "username" ? "email" : "username"}
-        required maxLength={254} className={field} />
+        required maxLength={254} defaultValue={state.identifier ?? ""} className={field} />
+      {state.error && <p role="alert" className="text-sm leading-6 text-red-700">{state.error}</p>}
       <button type="submit" disabled={pending} className={button}>
         {pending ? "Sending…" : "Send"}
       </button>

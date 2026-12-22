@@ -6,7 +6,7 @@ import { useState } from "react";
 import Input from "@/components/ui/input";
 import LoadingOverlay from "@/components/ui/loading-overlay";
 
-export default function LoginForm({ error }) {
+export default function LoginForm({ error, resetSuccess }) {
   const [pending, setPending] = useState(false);
   return (
     <form action="/api/auth/login" method="post" onSubmit={() => setPending(true)}
@@ -14,6 +14,7 @@ export default function LoginForm({ error }) {
       {error && <p role="alert" className="mb-3 text-sm text-red-600">{error === "invalid"
         ? "Invalid username or password, or your account is inactive."
         : "Unable to log in right now. Please try again."}</p>}
+      {resetSuccess && <p role="status" className="mb-3 text-sm text-green-700">Your account details were updated. You can log in now.</p>}
       <Input variant="plain" id="username" name="username" type="text" placeholder="username or email"
         autoComplete="username" aria-label="Username or email" required disabled={pending}
         className="!min-h-[42px] !border-black !px-3 !py-2 placeholder:text-black focus:outline-none focus:ring-0" />

@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { redirect } from "next/navigation";
 
 import { hashToken, isValidAccountLink } from "@/lib/account-recovery";
 import { sendAccountRecovery } from "@/lib/account-recovery-email";
@@ -8,12 +9,12 @@ import { prisma } from "@/lib/prisma";
 import { recordServerError } from "@/lib/server-diagnostics";
 import { destroySession } from "@/lib/auth";
 
-const genericResponse = { message: "If an active account matches, recovery instructions will be sent to its registered email address." };
 const route = "/forgot-password";
 
 export async function requestAccountRecovery(kind, _state, formData) {
   const identifier = String(formData.get("identifier") ?? "").trim();
-  if (!["username", "password"].includes(kind) || !identifier || identifier.length > 254) return genericResponse;
+  const invalidInput = { error: kind === "username" ? "Check the email address and try again." : "Check the email address or username and try again.", identifier };
+  if (!["username", "password"].includes(kind) || !identifier || identifier.length > 254) return invalidInput;
 
   try {
     const matches = await prisma.user.findMany({
@@ -30,14 +31,16 @@ export async function requestAccountRecovery(kind, _state, formData) {
       select: { id: true, email: true, username: true, sessionVersion: true },
       take: 2,
     });
-    if (matches.length !== 1) return genericResponse;
+    if (matches.length !== 1) return invalidInput;
     const [user] = matches;
 
-    await sendAccountRecovery(user, "credentials");
+    const sent = await sendAccountRecovery(user, "credentials");
+    if (!sent) return { error: "A reset email was recently requested. Wait five minutes and try again.", identifier };
+    return { success: "Reset instructions were sent. Check your email inbox." };
   } catch {
     recordServerError(route, "Account recovery email could not be sent.");
+    return { error: "Unable to send the reset email. Check your details and try again.", identifier };
   }
-  return genericResponse;
 }
 
 export async function resetPassword(_state, formData) {
@@ -102,8 +105,9 @@ async function setPassword(formData, kind) {
       return { error: message, debug: changed };
     }
     if (!invite) await destroySession();
-    return { success: true };
+    redirect("/login?reset=success");
   } catch (error) {
+    if (error?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     console.error("[account-recovery] Reset submit failed", { stage: diagnosticStage, name: error?.name, code: error?.code });
     recordServerError("/reset-password", "Password reset could not be completed.");
     return { error: "Unable to reset your password right now. Try again.", debug: error?.code === "ACCOUNT_UPDATE_ZERO_ROWS" ? "account-update-count-zero-rolled-back" : `${diagnosticStage}-exception` };

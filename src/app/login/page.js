@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }) {
             <h1 className="max-w-[650px] text-[22px] font-semibold leading-[1.3] sm:text-[26px] lg:text-[28px]">
               Precision, productivity, profitability: Advanced.
             </h1>
-            <LoginForm error={params?.error} />
+            <LoginForm error={params?.error} resetSuccess={params?.reset === "success"} />
           </section>
         </div>
       </main>
