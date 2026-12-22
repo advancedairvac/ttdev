@@ -25,7 +25,6 @@ export async function isValidAccountLink(token, kind) {
     SELECT 1 FROM "AccountRecoveryRequest" r JOIN "User" u ON u."id" = r."userId"
     WHERE r."tokenHash" = ${hashToken(token)} AND r."kind" = ${kind}
       AND r."expiresAt" > ${new Date()} AND u."email" = r."email"
-      AND u."sessionVersion" = r."sessionVersion"
       AND ((r."kind" IN ('password', 'credentials') AND u."status" = 'ACTIVE' AND u."role" IN ('ADMIN', 'DEVELOPER') AND u."passwordHash" IS NOT NULL)
         OR (r."kind" = 'invite' AND u."status" = 'INVITED' AND u."role" = 'ADMIN' AND u."passwordHash" IS NULL))
   `;
@@ -38,7 +37,7 @@ export async function recoveryUsername(token) {
     SELECT u."username" FROM "AccountRecoveryRequest" r JOIN "User" u ON u."id" = r."userId"
     WHERE r."tokenHash" = ${hashToken(token)} AND r."kind" = 'credentials'
       AND r."expiresAt" > ${new Date()} AND u."email" = r."email"
-      AND u."sessionVersion" = r."sessionVersion" AND u."status" = 'ACTIVE'
+      AND u."status" = 'ACTIVE'
       AND u."role" IN ('ADMIN', 'DEVELOPER') AND u."passwordHash" IS NOT NULL
   `;
   return row?.username ?? "";

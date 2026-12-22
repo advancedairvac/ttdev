@@ -172,7 +172,7 @@ export async function sendTechnicianRecovery(id) {
       select: { id: true, email: true, username: true, sessionVersion: true },
     });
     if (!account) return { error: "Recovery is available for active accounts with a password." };
-    const sent = await sendAccountRecovery(account, "password", { includeUsername: true });
+    const sent = await sendAccountRecovery(account, "credentials");
     return sent ? { success: "Sign-in details and a password reset link were sent to this account’s email." }
       : { error: "A link was recently requested. Wait five minutes before sending another." };
   } catch (error) {
