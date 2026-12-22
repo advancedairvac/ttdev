@@ -16,10 +16,10 @@ export default function LoginForm({ error, resetSuccess }) {
         : "Unable to log in right now. Please try again."}</p>}
       {resetSuccess && <p role="status" className="mb-3 text-sm text-green-700">Your account details were updated. You can log in now.</p>}
       <Input variant="plain" id="username" name="username" type="text" placeholder="username or email"
-        autoComplete="username" aria-label="Username or email" required disabled={pending}
+        autoComplete="username" aria-label="Username or email" required readOnly={pending}
         className="!min-h-[42px] !border-black !px-3 !py-2 placeholder:text-black focus:outline-none focus:ring-0" />
       <Input variant="plain" id="password" name="password" type="password" placeholder="password"
-        autoComplete="current-password" aria-label="Password" required disabled={pending}
+        autoComplete="current-password" aria-label="Password" required readOnly={pending}
         className="!min-h-[42px] !border-black !px-3 !py-2 placeholder:text-black focus:outline-none focus:ring-0" />
       <button type="submit" disabled={pending} className={["mt-4 flex min-h-[38px] w-full items-center justify-center",
         "rounded-none border border-black bg-black px-4 py-2", "text-sm font-semibold text-white",
