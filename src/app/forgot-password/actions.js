@@ -83,9 +83,10 @@ async function setPassword(formData, kind) {
       `;
       if (!request) return false;
       const updated = await tx.user.updateMany({
-        where: { id: request.userId, email: request.email },
+        where: { id: request.userId },
         data: { passwordHash, ...(kind === "credentials" ? { username: String(formData.get("username") ?? "").trim() || null } : {}), sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
       });
+      if (updated.count !== 1) throw new Error("Recovery account could not be updated.");
       return updated.count === 1;
     });
     if (changed !== true) return changed === "username" ? { error: "That username is already in use." } : invalid;
