@@ -49,6 +49,7 @@ export async function acceptTechnicianInvite(_state, formData) {
 }
 
 async function setPassword(formData, kind) {
+  let diagnosticStage = "validate-link";
   const invite = kind === "invite";
   const token = formData.get("token");
   const password = String(formData.get("password") ?? "");
@@ -62,38 +63,49 @@ async function setPassword(formData, kind) {
 
   const invalid = { error: "This reset link is invalid, expired, or already used." };
   try {
-    if (!(await isValidAccountLink(token, kind === "credentials" ? "credentials" : kind))) return invalid;
+    if (!(await isValidAccountLink(token, kind === "credentials" ? "credentials" : kind))) {
+      return { ...invalid, debug: "recovery-token-validation-failed" };
+    }
     const passwordHash = await bcrypt.hash(password, 12);
+    diagnosticStage = "database-transaction";
     const changed = await prisma.$transaction(async (tx) => {
       const [candidate] = await tx.$queryRaw`
         SELECT "userId", "email" FROM "AccountRecoveryRequest"
         WHERE "tokenHash" = ${hashToken(token)} AND "kind" = ${kind} AND "expiresAt" > ${new Date()}
       `;
-      if (!candidate) return false;
+      if (!candidate) return "recovery-request-not-found-in-transaction";
       if (kind === "credentials" && username) {
         const taken = await tx.user.findFirst({ where: { id: { not: candidate.userId }, OR: [
           { username: { equals: username, mode: "insensitive" } }, { email: { equals: username, mode: "insensitive" } },
         ] }, select: { id: true } });
-        if (taken) return "username";
+        if (taken) return "username-conflict";
       }
       const [request] = await tx.$queryRaw`
         DELETE FROM "AccountRecoveryRequest"
         WHERE "tokenHash" = ${hashToken(token)} AND "kind" = ${kind} AND "expiresAt" > ${new Date()}
         RETURNING "userId", "email"
       `;
-      if (!request) return false;
+      if (!request) return "recovery-request-consumed-before-update";
       const updated = await tx.user.updateMany({
         where: { id: request.userId },
         data: { passwordHash, ...(kind === "credentials" ? { username: String(formData.get("username") ?? "").trim() || null } : {}), sessionVersion: { increment: 1 }, ...(invite && { status: "ACTIVE" }) },
       });
-      if (updated.count !== 1) throw new Error("Recovery account could not be updated.");
-      return updated.count === 1;
+      if (updated.count !== 1) {
+        const failure = new Error("Recovery account update returned no rows.");
+        failure.code = "ACCOUNT_UPDATE_ZERO_ROWS";
+        throw failure;
+      }
+      return "updated";
     });
-    if (changed !== true) return changed === "username" ? { error: "That username is already in use." } : invalid;
+    if (changed !== "updated") {
+      const message = changed === "username-conflict" ? "That username is already in use." : invalid.error;
+      return { error: message, debug: changed };
+    }
     if (!invite) await destroySession();
     return { success: true };
-  } catch {
+  } catch (error) {
+    console.error("[account-recovery] Reset submit failed", { stage: diagnosticStage, name: error?.name, code: error?.code });
     recordServerError("/reset-password", "Password reset could not be completed.");
-    return { error: "Unable to reset your password right now. Try again." };
+    return { error: "Unable to reset your password right now. Try again.", debug: error?.code === "ACCOUNT_UPDATE_ZERO_ROWS" ? "account-update-count-zero-rolled-back" : `${diagnosticStage}-exception` };
   }
 }

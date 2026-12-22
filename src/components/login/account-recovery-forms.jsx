@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { acceptTechnicianInvite, requestAccountRecovery, resetPassword } from "@/app/forgot-password/actions";
 import Input from "@/components/ui/input";
@@ -28,6 +28,9 @@ export function RecoveryRequestForm({ kind }) {
 
 export function ResetPasswordForm({ token, invite = false, credentials = false, initialUsername = "" }) {
   const [state, action, pending] = useActionState(invite ? acceptTechnicianInvite : resetPassword, {});
+  useEffect(() => {
+    if (state.debug) console.error("[account-recovery] Reset submit diagnostic", state.debug);
+  }, [state.debug]);
   if (state.success) return (
     <div className="mt-6">
       <p role="status" className="text-sm text-neutral-700">{invite ? "Your admin account is ready. Log in with your email and password." : credentials ? "Your username and password have been updated. You can now log in." : "Your password has been updated. You can now log in."}</p>

@@ -38,12 +38,14 @@ export async function POST(request) {
     });
 
     if (!user || user.status !== "ACTIVE" || !user.passwordHash) {
+      console.warn("[login] Rejected account", { found: Boolean(user), status: user?.status ?? null, hasPasswordHash: Boolean(user?.passwordHash) });
       return new Response(null, { status: 303, headers: { Location: "/login?error=invalid" } });
     }
 
     const passwordMatches = await bcrypt.compare(password, user.passwordHash);
 
     if (!passwordMatches) {
+      console.warn("[login] Password comparison failed for an active account");
       return new Response(null, { status: 303, headers: { Location: "/login?error=invalid" } });
     }
 
