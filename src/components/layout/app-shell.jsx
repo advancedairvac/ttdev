@@ -32,7 +32,7 @@ export default function AppShell({ children, user }) {
     <div className="dashboard-shell flex min-h-screen w-full bg-white text-neutral-950">
       <AppSidebar user={user} />
 
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col pt-16 md:pt-0">
         <AppHeader
           user={user}
           onMenuClick={() => setMenuOpen((open) => !open)}

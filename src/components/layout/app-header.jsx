@@ -35,7 +35,7 @@ export default function AppHeader({
   // ============================================
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 w-full shrink-0 items-center justify-between border-b border-neutral-200 bg-white px-5 md:hidden">
+    <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-5 md:hidden">
       {/* LOGO */}
 
       <Link
