@@ -4,6 +4,7 @@ import TechnicianForm from "@/components/dashboard/technician-form";
 import TechnicianRecoveryForm from "@/components/settings/technician-recovery-form";
 import Breadcrumbs from "@/components/ui/breadcrumbs";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { compareDepartments } from "@/lib/department-order.mjs";
 import { prisma } from "@/lib/prisma";
 
 import { sendAdminInvite, sendTechnicianRecovery, updateTechnician } from "./actions";
@@ -37,7 +38,7 @@ export default async function EditTechnicianPage({ params }) {
       <div className="[--page-content-width:700px] viewport-centered">
         <TechnicianForm
           initialValues={technician}
-          departments={departments}
+          departments={departments.toSorted(compareDepartments)}
           canManageAccount
           onSubmit={updateTechnician.bind(null, id)}
           submitLabel="Update"

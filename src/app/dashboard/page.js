@@ -6,12 +6,12 @@ import Breadcrumbs from "@/components/ui/breadcrumbs";
 import PageTagline from "@/components/ui/page-tagline";
 import { technicianDepartments } from "@/config/technician-departments.mjs";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { compareDepartments } from "@/lib/department-order.mjs";
 import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Dashboard" };
 
 const seededTechnicians = technicianDepartments.flatMap(({ technicians }) => technicians);
-const departmentOrder = new Map(technicianDepartments.map(({ id }, index) => [id, index]));
 const technicianOrder = new Map(seededTechnicians.map(({ name }, index) => [name.toLowerCase(), index]));
 
 async function loadGroups() {
@@ -27,9 +27,7 @@ async function loadGroups() {
         },
       },
     });
-  const groups = departments.filter(({ users }) => users.length).sort((first, second) =>
-    (departmentOrder.get(first.id) ?? departmentOrder.size) - (departmentOrder.get(second.id) ?? departmentOrder.size),
-  );
+  const groups = departments.filter(({ users }) => users.length).sort(compareDepartments);
   return groups.map(({ users, ...department }) => ({
     ...department,
     users: users.toSorted((first, second) =>

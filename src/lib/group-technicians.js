@@ -1,6 +1,4 @@
-import { technicianDepartments } from "@/config/technician-departments.mjs";
-
-const departmentOrder = new Map(technicianDepartments.map(({ id }, index) => [id, index]));
+import { compareDepartments } from "@/lib/department-order.mjs";
 
 export function groupTechnicians(technicians) {
   const groups = new Map();
@@ -16,11 +14,7 @@ export function groupTechnicians(technicians) {
     groups.get(department.id).technicians.push(technician);
   }
 
-  const departments = [...groups.values()].sort((first, second) =>
-    (departmentOrder.get(first.id) ?? departmentOrder.size) -
-    (departmentOrder.get(second.id) ?? departmentOrder.size) ||
-    first.name.localeCompare(second.name),
-  );
+  const departments = [...groups.values()].sort(compareDepartments);
   if (unassigned.length) departments.push({ id: "unassigned", name: "Unassigned", technicians: unassigned });
   return departments.map((department) => ({
     ...department,

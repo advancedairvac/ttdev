@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getAuthenticatedUser } from "@/lib/auth";
+import { compareDepartments } from "@/lib/department-order.mjs";
 import { prisma } from "@/lib/prisma";
 import TechnicianForm from "@/components/dashboard/technician-form";
 import Breadcrumbs from "@/components/ui/breadcrumbs";
@@ -24,7 +25,7 @@ export default async function NewTechnicianPage() {
       />
 
       <h1 className="sr-only">New Technician</h1>
-      <TechnicianForm onSubmit={addTechnician} departments={departments} pendingLabel="Adding..." />
+      <TechnicianForm onSubmit={addTechnician} departments={departments.toSorted(compareDepartments)} pendingLabel="Adding..." />
       <PageTagline>A cord of many strands is not quickly broken.</PageTagline>
     </>
   );

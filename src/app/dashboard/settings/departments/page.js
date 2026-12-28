@@ -6,6 +6,7 @@ import SettingsSubpage from "@/components/settings/settings-subpage";
 import DataTable from "@/components/ui/data-table";
 import Input from "@/components/ui/input";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { compareDepartments } from "@/lib/department-order.mjs";
 import { prisma } from "@/lib/prisma";
 
 import { createDepartment, deleteDepartment, renameDepartment } from "./actions";
@@ -47,7 +48,7 @@ export default async function DepartmentsPage() {
             <Input id="new-department-name" name="name" label="Department name" className="h-11!" required maxLength={80} />
           </DepartmentActionForm>
         </section>
-        <DataTable columns={columns} rows={departments} label="Departments" emptyMessage="No departments yet." rowClassName="h-11 [&>td]:py-0" />
+        <DataTable columns={columns} rows={departments.toSorted(compareDepartments)} label="Departments" emptyMessage="No departments yet." rowClassName="h-11 [&>td]:py-0" />
       </div>
     </div>
   );
