@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { redirect } from "next/navigation";
 
 import ReportingEditor from "@/components/settings/reporting-editor";
@@ -12,7 +13,7 @@ export const metadata = { title: "Reporting" };
 export default async function Page() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") redirect("/dashboard/settings");
+  if (!canManageWorkspace(user)) redirect("/dashboard/settings");
 
   const reports = await prisma.scheduledReport.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],

@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { redirect } from "next/navigation";
 
 import { BrowserErrorMonitor } from "@/components/dev/browser-diagnostics";
@@ -12,7 +13,7 @@ export default async function DashboardLayout({ children }) {
   const canViewDiagnostics = user.role === "DEVELOPER";
 
   return (
-    <AppShell user={{ name: user.name, canManageTechnicians: user.role === "ADMIN", canViewDiagnostics }}>
+    <AppShell user={{ name: user.name, canManageTechnicians: canManageWorkspace(user), canViewDiagnostics }}>
       {canViewDiagnostics && <BrowserErrorMonitor />}
       {children}
     </AppShell>

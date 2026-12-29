@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { redirect } from "next/navigation";
 
 import ProfileCard from "@/components/settings/profile-card";
@@ -26,7 +27,7 @@ export default async function SettingsPage() {
       <h1 className="sr-only">My Profile</h1>
       <div className="w-full [--page-content-width:42rem] space-y-5 viewport-centered">
         <ProfileCard user={user} />
-        {user.role === "ADMIN" && (
+        {canManageWorkspace(user) && (
           <>
             <hr className="border-0 border-t border-neutral-300" />
             <nav aria-label="Settings tools" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">

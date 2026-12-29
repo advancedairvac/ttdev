@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { notFound, redirect } from "next/navigation";
 
 import TechnicianForm from "@/components/dashboard/technician-form";
@@ -14,7 +15,7 @@ export const metadata = { title: "Edit Technician" };
 export default async function EditTechnicianPage({ params }) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") redirect("/dashboard/settings");
+  if (!canManageWorkspace(user)) redirect("/dashboard/settings");
 
   const { id } = await params;
   const [account, departments] = await Promise.all([

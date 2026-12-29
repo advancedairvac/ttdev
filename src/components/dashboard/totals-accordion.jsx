@@ -33,7 +33,7 @@ export default function TotalsAccordion({ totals = {} }) {
           <span className="whitespace-nowrap">
             <strong>{formatHours(hoursProduced)} hrs</strong> / {formatHours(hoursWorked)} hrs
           </span>
-          <span aria-hidden="true" className="size-0.5 rounded-full bg-current lg:size-1.5" />
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
           <span className="justify-self-end whitespace-nowrap">
             {formatHours(emergencyHours)}E / {formatHours(warrantyHours)}W / {formatHours(overtimeHours)}OT
           </span>

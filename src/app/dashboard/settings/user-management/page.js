@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import Link from "@/components/ui/navigation-link";
 import { redirect } from "next/navigation";
 
@@ -46,7 +47,7 @@ export default async function TechniciansPage({ searchParams }) {
   const selectedStatus = statuses.has(status) ? status : "ALL";
   const technicians = await prisma.user.findMany({
     where: {
-      role: { in: user.role === "ADMIN" ? ["TECHNICIAN", "ADMIN"] : ["TECHNICIAN"] },
+      role: { in: canManageWorkspace(user) ? ["TECHNICIAN", "ADMIN"] : ["TECHNICIAN"] },
       ...(selectedStatus === "ALL" ? {} : { status: selectedStatus }),
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
@@ -78,7 +79,7 @@ export default async function TechniciansPage({ searchParams }) {
             </section>
           );
         })}
-        {user.role === "ADMIN" && admins.length > 0 && (
+        {canManageWorkspace(user) && admins.length > 0 && (
           <section className="mt-5 min-w-0 border-b border-neutral-200 pb-5">
             <h2 className="mb-4 px-3 text-lg font-semibold uppercase">Admins</h2>
             <DataTable columns={columns} rows={admins} label="Admins" compact />

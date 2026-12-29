@@ -1,5 +1,6 @@
 "use server";
 
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { revalidatePath } from "next/cache";
 
 import { getAuthenticatedUser } from "@/lib/auth";
@@ -12,7 +13,7 @@ const clean = (value) => typeof value === "string" ? value.trim() : "";
 
 export async function saveScheduledReport(values, id = null) {
   const user = await getAuthenticatedUser();
-  if (user?.role !== "ADMIN") return { error: "Only an Admin can save reports." };
+  if (!canManageWorkspace(user)) return { error: "Only an Admin or Developer can save reports." };
   if (!values || (id !== null && (typeof id !== "string" || !id))) return { error: "Invalid report." };
 
   const name = clean(values.name);
@@ -73,7 +74,7 @@ export async function saveScheduledReport(values, id = null) {
 
 export async function deleteScheduledReport(id) {
   const user = await getAuthenticatedUser();
-  if (user?.role !== "ADMIN") return { error: "Only an Admin can delete reports." };
+  if (!canManageWorkspace(user)) return { error: "Only an Admin or Developer can delete reports." };
   if (typeof id !== "string" || !id.trim()) return { error: "Invalid report." };
   try {
     await prisma.scheduledReport.delete({ where: { id } });

@@ -1,5 +1,6 @@
 "use server";
 
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -11,7 +12,7 @@ import { readTechnicianFields } from "@/lib/technician-fields";
 export async function addTechnician(_state, formData) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") return { error: "Only an administrator can add technicians." };
+  if (!canManageWorkspace(user)) return { error: "Only an Admin or Developer can add technicians." };
   const { values, errors } = readTechnicianFields(formData, { requireEmail: false });
   const departmentId = formData.get("departmentId");
   const assignedDepartmentId = typeof departmentId === "string" && departmentId !== "unassigned" ? departmentId : null;

@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { redirect } from "next/navigation";
 
 import ReportReviewFilter from "@/components/settings/report-review-filter";
@@ -9,7 +10,7 @@ export const metadata = { title: "Review Report" };
 export default async function ReviewReportPage() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") redirect("/dashboard/settings");
+  if (!canManageWorkspace(user)) redirect("/dashboard/settings");
   const technicians = await prisma.user.findMany({
     where: { role: "TECHNICIAN", status: "ACTIVE" },
     orderBy: { name: "asc" },

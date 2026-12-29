@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { redirect } from "next/navigation";
 
 import BackupTools from "@/components/settings/backup-tools";
@@ -10,7 +11,7 @@ export const metadata = { title: "Backup and Restore" };
 export default async function BackupRestorePage() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") redirect("/dashboard/settings");
+  if (!canManageWorkspace(user)) redirect("/dashboard/settings");
 
   return (
     <>

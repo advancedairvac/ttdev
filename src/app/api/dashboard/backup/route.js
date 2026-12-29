@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { readBackupData } from "@/lib/backup-data";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +32,7 @@ async function readFile(request) {
 }
 
 export async function GET() {
-  if ((await getAuthenticatedUser())?.role !== "ADMIN") return json({ error: "Admin access required." }, 403);
+  if (!canManageWorkspace(await getAuthenticatedUser())) return json({ error: "Admin or Developer access required." }, 403);
   try {
     const { users: _users, ...data } = await readBackupData();
     const exportedAt = new Date().toISOString();
@@ -46,7 +47,7 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  if ((await getAuthenticatedUser())?.role !== "ADMIN") return json({ error: "Admin access required." }, 403);
+  if (!canManageWorkspace(await getAuthenticatedUser())) return json({ error: "Admin or Developer access required." }, 403);
   try {
     const backup = await readFile(request);
     if (backup instanceof Response) return backup;
@@ -61,7 +62,7 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
-  if ((await getAuthenticatedUser())?.role !== "ADMIN") return json({ error: "Admin access required." }, 403);
+  if (!canManageWorkspace(await getAuthenticatedUser())) return json({ error: "Admin or Developer access required." }, 403);
   try {
     const { backup, mode } = await request.json();
     const error = validateBackup(backup);

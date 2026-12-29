@@ -1,3 +1,4 @@
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { redirect } from "next/navigation";
 
 import { getAuthenticatedUser } from "@/lib/auth";
@@ -14,7 +15,7 @@ export const metadata = { title: "New Technician" };
 export default async function NewTechnicianPage() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") redirect("/dashboard");
+  if (!canManageWorkspace(user)) redirect("/dashboard");
   const departments = await prisma.department.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
 
   return (

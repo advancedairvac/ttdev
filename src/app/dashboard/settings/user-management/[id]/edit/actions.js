@@ -1,5 +1,6 @@
 "use server";
 
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -18,7 +19,7 @@ const statuses = ["ACTIVE", "TERMINATED", "LEAVE"];
 export async function updateTechnician(id, _previousState, formData) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") return { error: "Only an administrator can update this account." };
+  if (!canManageWorkspace(user)) return { error: "Only an Admin or Developer can update this account." };
 
   const role = formData.get("role");
   const status = formData.get("status") || null;
@@ -106,7 +107,7 @@ export async function updateTechnician(id, _previousState, formData) {
 export async function sendAdminInvite(id) {
   const admin = await getAuthenticatedUser();
   if (!admin) redirect("/login");
-  if (admin.role !== "ADMIN") return { error: "Only an administrator can send invites." };
+  if (!canManageWorkspace(admin)) return { error: "Only an Admin or Developer can send invites." };
 
   try {
     const from = process.env.RESEND_FROM_EMAIL?.trim();
@@ -117,7 +118,7 @@ export async function sendAdminInvite(id) {
       select: { id: true, email: true, sessionVersion: true, role: true, status: true, passwordHash: true },
     });
     if (!user?.email) return { error: "This account has no email address. Save an email before sending an invite." };
-    if (user.role !== "ADMIN") return { error: "Invites can only be sent to Admin accounts." };
+    if (!canManageWorkspace(user)) return { error: "Invites can only be sent to Admin accounts." };
     if (user.status !== "INVITED" || user.passwordHash !== null) {
       await prisma.user.update({ where: { id }, data: { status: "INVITED", passwordHash: null, sessionVersion: { increment: 1 } } });
       user.sessionVersion += 1;
@@ -164,7 +165,7 @@ export async function sendAdminInvite(id) {
 export async function sendTechnicianRecovery(id) {
   const admin = await getAuthenticatedUser();
   if (!admin) redirect("/login");
-  if (admin.role !== "ADMIN") return { error: "Only an administrator can send account recovery emails." };
+  if (!canManageWorkspace(admin)) return { error: "Only an Admin or Developer can send account recovery emails." };
 
   try {
     const account = await prisma.user.findFirst({

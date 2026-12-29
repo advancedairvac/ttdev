@@ -1,11 +1,12 @@
 "use server";
 
+import { canManageWorkspace } from "@/lib/workspace-permissions.mjs";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { deliverReportEmail } from "@/lib/report-email";
 
 export async function sendReportEmail(payload) {
   const user = await getAuthenticatedUser();
-  if (user?.role !== "ADMIN") return { error: "Only an Admin can send reports." };
+  if (!canManageWorkspace(user)) return { error: "Only an Admin or Developer can send reports." };
 
   const { email, subject, title, date, period, dayStatus, efficiency, summary, tables } = payload ?? {};
   const text = (value, max) => typeof value === "string" && value.length <= max;
