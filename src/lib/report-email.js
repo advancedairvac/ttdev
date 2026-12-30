@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { reportProgressImage } from "@/lib/report-progress-image";
+import { resolveReportSubject } from "@/lib/report-subject.mjs";
 import { recordServerError } from "@/lib/server-diagnostics";
 
 const escape = (value) => value.replace(/[&<>"']/g, (character) =>
@@ -22,6 +23,8 @@ function renderTable({ heading, headers, rows }) {
 }
 
 export async function deliverReportEmail({ email, subject, title, date, period, dayStatus, efficiency, summary, tables }, idempotencyKey) {
+  const resolvedSubject = resolveReportSubject(subject, date);
+  if (!resolvedSubject) return { error: "The report date is invalid." };
   const apiKey = process.env.RESEND_API_KEY;
   const configuredFrom = process.env.RESEND_FROM_EMAIL?.trim();
   if (!apiKey || !configuredFrom) return { error: "Set RESEND_API_KEY and RESEND_FROM_EMAIL to send reports." };
@@ -75,7 +78,7 @@ export async function deliverReportEmail({ email, subject, title, date, period, 
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }) },
       body: JSON.stringify({
-        from, to: [email], subject, html,
+        from, to: [email], subject: resolvedSubject, html,
         attachments: [
           { filename: "logo.png", content: logo.toString("base64"), content_id: "tech-tracker-logo" },
           { filename: "calendar-email.png", content: calendar.toString("base64"), content_id: "tech-tracker-calendar" },
