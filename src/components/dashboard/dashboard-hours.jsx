@@ -5,6 +5,7 @@ import { Suspense, use, useState } from "react";
 import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 import TechnicianCard from "@/components/dashboard/technician-card";
 import DepartmentAccordion from "@/components/dashboard/department-accordion";
+import TotalsAccordion from "@/components/dashboard/totals-accordion";
 import DateNavigation, { useToday } from "@/components/ui/date-navigation";
 import { hoursUrl, invalidateHours, updateHoursOptimistically } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
@@ -102,6 +103,7 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
 
   return (
     <>
+      {entries && <TotalsAccordion totals={getHoursTotals(entries, groups)} />}
       {failed && (
         <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-red-700">
           <span>Unable to load hours for this date.</span>

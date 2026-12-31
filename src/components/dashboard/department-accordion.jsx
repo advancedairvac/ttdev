@@ -26,7 +26,7 @@ export default function DepartmentAccordion({ name, totals, children }) {
           <span className="absolute inset-y-0 left-1/2 w-px bg-current group-open/dept:hidden" />
         </span>
         <span className="col-span-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-[11px] uppercase tabular-nums group-open/dept:hidden sm:text-xs">
-          <span className="whitespace-nowrap"><strong>{formatHours(hoursProduced)} hrs</strong> / {formatHours(hoursWorked)} hrs</span>
+          <span className="whitespace-nowrap"><strong>{formatHours(hoursProduced)} hrs<span className="hidden md:inline"> produced</span></strong> / {formatHours(hoursWorked)} hrs<span className="hidden md:inline"> worked</span></span>
           <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
           <span className="justify-self-end whitespace-nowrap">{formatHours(emergencyHours)}E / {formatHours(warrantyHours)}W / {formatHours(overtimeHours)}OT</span>
         </span>
