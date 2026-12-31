@@ -4,7 +4,7 @@ import { Suspense, use, useState } from "react";
 
 import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 import TechnicianCard from "@/components/dashboard/technician-card";
-import TotalsAccordion from "@/components/dashboard/totals-accordion";
+import DepartmentAccordion from "@/components/dashboard/department-accordion";
 import DateNavigation, { useToday } from "@/components/ui/date-navigation";
 import { hoursUrl, invalidateHours, updateHoursOptimistically } from "@/lib/hours/client-cache";
 import { useHours } from "@/lib/hours/use-hours";
@@ -60,7 +60,7 @@ export default function DashboardHours({ groupsPromise }) {
 
   return (
     <div className="flex w-full [--page-content-width:42rem] flex-col gap-3 viewport-centered">
-      <DateNavigation value={date} onChange={setSelected} />
+      <DateNavigation value={date} onChange={setSelected} showWeekday />
       <Suspense fallback={<PageLoadingDiamond label="Loading dashboard hours" />}>
         <DashboardRoster key={date} date={date} url={url} hours={hours} groupsPromise={groupsPromise} />
       </Suspense>
@@ -102,7 +102,6 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
 
   return (
     <>
-      {entries && <TotalsAccordion totals={getHoursTotals(entries, groups)} />}
       {failed && (
         <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-red-700">
           <span>Unable to load hours for this date.</span>
@@ -116,11 +115,11 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
         </div>
       )}
       {entries && groups.map(({ id, name, users }) => (
-        <section key={id} aria-labelledby={id + "-heading"} className="mt-12 md:mt-16">
-          <h2 id={id + "-heading"} className="mb-4 px-4 text-lg font-semibold uppercase">
-            {id === "unassigned" || /\b(?:Dept\.?|Department)$/i.test(name) ? name : name + " Dept."}
-          </h2>
-          <ul className="grid gap-2">
+        <DepartmentAccordion key={id}
+          name={id === "unassigned" || /\b(?:Dept\.?|Department)$/i.test(name) ? name : name + " Dept."}
+          totals={getHoursTotals(entries, [{ users }])}
+        >
+          <ul className="grid">
             {rankTechnicians(users, entries).map((technician) => (
               <li key={technician.id}>
                 <TechnicianCard
@@ -128,11 +127,12 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
                   entry={entries[technician.id]}
                   onSave={saveEntry}
                   accordionGroup="dashboard-technicians"
+                  embedded
                 />
               </li>
             ))}
           </ul>
-        </section>
+        </DepartmentAccordion>
       ))}
     </>
   );

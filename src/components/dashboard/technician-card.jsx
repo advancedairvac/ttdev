@@ -13,18 +13,21 @@ function hasEntryChanges(fields, entry) {
     hourRows.some(([key]) => (fields[key] === "" ? null : Number(fields[key])) !== (entry[key] ?? null));
 }
 
-function HoursSummary({ hoursProduced, hoursWorked, className }) {
+function HoursSummary({ hoursProduced, hoursWorked, emergencyHours = 0, warrantyHours = 0, overtimeHours = 0, showExtras = false, className }) {
   return (
     <span className={className}>
       <span className="text-sm leading-tight uppercase tabular-nums">
-        <strong>{formatHours(hoursProduced)} hrs produced</strong> / {formatHours(hoursWorked)} hrs worked
+        <strong>{formatHours(hoursProduced)} hrs<span className="hidden md:inline"> produced</span></strong> / {formatHours(hoursWorked)} hrs<span className="hidden md:inline"> worked</span>
       </span>
       <EfficiencyRing percentage={getEfficiency(hoursProduced, hoursWorked) ?? 0} />
+      {showExtras && <span className="justify-self-end whitespace-nowrap text-[11px] tabular-nums sm:text-xs">
+        {formatHours(emergencyHours ?? 0)}E / {formatHours(warrantyHours ?? 0)}W / {formatHours(overtimeHours ?? 0)}OT
+      </span>}
     </span>
   );
 }
 
-export default function TechnicianCard({ technician, entry: savedEntry, accordionGroup, onSave }) {
+export default function TechnicianCard({ technician, entry: savedEntry, accordionGroup, onSave, embedded = false }) {
   const entry = savedEntry ?? {};
   const fieldId = useId();
   const [saving, setSaving] = useState(false);
@@ -76,7 +79,7 @@ export default function TechnicianCard({ technician, entry: savedEntry, accordio
   }
 
   return (
-    <details ref={accordionRef} name={accordionGroup} className="group w-full border border-neutral-300 bg-white text-neutral-950">
+    <details ref={accordionRef} name={accordionGroup} className={`group/card w-full bg-white text-neutral-950 ${embedded ? "border-t border-neutral-300" : "border border-neutral-300"}`}>
       <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex flex-wrap items-baseline gap-x-5">
@@ -88,13 +91,17 @@ export default function TechnicianCard({ technician, entry: savedEntry, accordio
 
         <span aria-hidden="true" className="relative size-5 justify-self-end text-neutral-600">
           <span className="absolute inset-x-0 top-1/2 h-px bg-current" />
-          <span className="absolute inset-y-0 left-1/2 w-px bg-current group-open:hidden" />
+          <span className="absolute inset-y-0 left-1/2 w-px bg-current group-open/card:hidden" />
         </span>
 
         <HoursSummary
           hoursProduced={hoursProduced}
           hoursWorked={hoursWorked}
-          className="col-span-full flex items-center justify-between gap-3 group-open:hidden"
+          emergencyHours={entry.emergencyHours}
+          warrantyHours={entry.warrantyHours}
+          overtimeHours={entry.overtimeHours}
+          showExtras
+          className="col-span-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 group-open/card:hidden [&>span:first-child]:whitespace-nowrap"
         />
       </summary>
 
