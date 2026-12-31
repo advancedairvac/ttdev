@@ -3,7 +3,7 @@ export default function AppFooter() {
   return (
     <footer className="mt-auto w-full px-5 pb-4 lg:px-23">
       <p className="text-sm leading-relaxed text-black">
-        Tech Tracker v2.1 © 2026{" "}
+        Tech Tracker v2 © 2026{" "}
         <a
           href="https://advancedairvac.com/"
           target="_blank"

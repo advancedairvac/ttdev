@@ -4,7 +4,6 @@ import { Suspense, use, useState } from "react";
 
 import { PageLoadingDiamond } from "@/components/ui/diamond-progress";
 import TechnicianCard from "@/components/dashboard/technician-card";
-import DepartmentAccordion from "@/components/dashboard/department-accordion";
 import TotalsAccordion from "@/components/dashboard/totals-accordion";
 import DateNavigation, { useToday } from "@/components/ui/date-navigation";
 import { hoursUrl, invalidateHours, updateHoursOptimistically } from "@/lib/hours/client-cache";
@@ -61,7 +60,7 @@ export default function DashboardHours({ groupsPromise }) {
 
   return (
     <div className="flex w-full [--page-content-width:42rem] flex-col gap-3 viewport-centered">
-      <DateNavigation value={date} onChange={setSelected} showWeekday />
+      <DateNavigation value={date} onChange={setSelected} />
       <Suspense fallback={<PageLoadingDiamond label="Loading dashboard hours" />}>
         <DashboardRoster key={date} date={date} url={url} hours={hours} groupsPromise={groupsPromise} />
       </Suspense>
@@ -117,11 +116,11 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
         </div>
       )}
       {entries && groups.map(({ id, name, users }) => (
-        <DepartmentAccordion key={id}
-          name={id === "unassigned" || /\b(?:Dept\.?|Department)$/i.test(name) ? name : name + " Dept."}
-          totals={getHoursTotals(entries, [{ users }])}
-        >
-          <ul className="grid">
+        <section key={id} aria-labelledby={id + "-heading"} className="mt-12 md:mt-16">
+          <h2 id={id + "-heading"} className="mb-4 px-4 text-lg font-semibold uppercase">
+            {id === "unassigned" || /\b(?:Dept\.?|Department)$/i.test(name) ? name : name + " Dept."}
+          </h2>
+          <ul className="grid gap-2">
             {rankTechnicians(users, entries).map((technician) => (
               <li key={technician.id}>
                 <TechnicianCard
@@ -129,12 +128,11 @@ function DashboardRoster({ date, url, hours: { entries, failed, retry }, groupsP
                   entry={entries[technician.id]}
                   onSave={saveEntry}
                   accordionGroup="dashboard-technicians"
-                  embedded
                 />
               </li>
             ))}
           </ul>
-        </DepartmentAccordion>
+        </section>
       ))}
     </>
   );

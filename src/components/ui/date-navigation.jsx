@@ -35,7 +35,7 @@ export function useToday() {
   return useSyncExternalStore(subscribeToToday, getToday, () => "");
 }
 
-export default function DateNavigation({ value, onChange, unit = "day", showWeekday = false }) {
+export default function DateNavigation({ value, onChange, unit = "day" }) {
   const today = useToday();
   const [internalDate, setInternalDate] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -50,9 +50,7 @@ export default function DateNavigation({ value, onChange, unit = "day", showWeek
   const last = first && new Date(first);
   if (unit === "week" && last) last.setDate(last.getDate() + 6);
   const displayDate = !first ? "-" : unit === "month" ? monthLabel.format(first)
-    : unit === "week" ? dateLabel.formatRange(first, last) : showWeekday
-      ? new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(first) + " – " + dateLabel.format(first)
-      : dateLabel.format(first);
+    : unit === "week" ? dateLabel.formatRange(first, last) : dateLabel.format(first);
 
   useEffect(() => {
     if (!calendarOpen) return;
